@@ -189,9 +189,14 @@ function QuanLyPhim() {
         method: 'DELETE',
         headers: { Accept: 'application/json' },
       })
-      if (res.ok) {
-        setDsPhim((prev) => prev.filter((item) => item.id !== phim.id))
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        alert(data.message || 'Không thể xóa phim này!')
+        return
       }
+
+      setDsPhim((prev) => prev.filter((item) => item.id !== phim.id))
     } catch (err) {
       alert('Lỗi khi xóa phim!')
     }
