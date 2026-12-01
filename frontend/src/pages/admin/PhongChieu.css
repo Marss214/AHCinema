@@ -151,6 +151,7 @@
   border: 1px solid #1e293b;
   border-radius: 14px;
   padding: 28px;
+  overflow-x: auto;
 }
 
 .pc-preview-header {
@@ -186,8 +187,6 @@
 .pc-legend-dot.vip { background-color: #e5a04d; }
 
 .pc-screen {
-  width: 65%;
-  margin: 0 auto 28px auto;
   padding: 8px;
   text-align: center;
   font-size: 12px;
@@ -196,6 +195,9 @@
   background-color: #1e293b;
   border-radius: 6px;
   box-shadow: 0 8px 20px rgba(244, 63, 94, 0.15);
+  max-width: 696px;
+  width: 100%;
+  margin: 0 auto 24px auto;
 }
 
 .pc-seat-grid {
