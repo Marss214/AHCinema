@@ -287,3 +287,50 @@
   gap: 12px;
   margin-top: 24px;
 }
+.pc-seat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.pc-seat-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pc-row-label {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.pc-row-label:hover {
+  border-color: #f43f5e;
+  color: #f43f5e;
+}
+
+.pc-row-seats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.pc-seat {
+  cursor: pointer;
+  transition: transform 0.12s, opacity 0.12s;
+}
+
+.pc-seat:hover {
+  transform: scale(1.08);
+}

@@ -4,7 +4,9 @@ import './PhongChieu.css'
 function PhongChieu() {
   const [danhSach, setDanhSach] = useState([])
   const [selectedPhong, setSelectedPhong] = useState(null)
+  const [dsGhe, setDsGhe] = useState([])
   const [loading, setLoading] = useState(false)
+  const [loadingSeats, setLoadingSeats] = useState(false)
 
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({ ten_phong: '', suc_chua: '', loai_phong: '2D' })
@@ -28,6 +30,7 @@ function PhongChieu() {
         })
       } else {
         setSelectedPhong(null)
+        setDsGhe([])
       }
     } catch (err) {
       console.error('Lỗi lấy dữ liệu:', err)
@@ -36,9 +39,32 @@ function PhongChieu() {
     }
   }
 
+  // Lấy sơ đồ ghế thật từ bảng ghe_ngoi mỗi khi chọn phòng
+  const fetchGheCuaPhong = async (phongId) => {
+    if (!phongId) return
+    setLoadingSeats(true)
+    try {
+      const res = await fetch(`${apiUrl}/phong_chieu/${phongId}`)
+      const data = await res.json()
+      const phongChiTiet = data.data || data
+      setDsGhe(phongChiTiet.ghe_ngoi || [])
+    } catch (err) {
+      console.error('Lỗi tải sơ đồ ghế:', err)
+      setDsGhe([])
+    } finally {
+      setLoadingSeats(false)
+    }
+  }
+
   useEffect(() => {
     fetchPhongChieu()
   }, [])
+
+  useEffect(() => {
+    if (selectedPhong?.id) {
+      fetchGheCuaPhong(selectedPhong.id)
+    }
+  }, [selectedPhong?.id])
 
   const handleInputChange = (e) => {
     const { name, value } = e.target
@@ -117,7 +143,11 @@ function PhongChieu() {
         throw new Error(responseData.message || 'Thao tác thất bại. Vui lòng kiểm tra lại.')
       }
 
+      const savedId = editId || responseData.data?.id
       await fetchPhongChieu()
+      if (savedId) {
+        await fetchGheCuaPhong(savedId)
+      }
       setShowForm(false)
       resetForm()
     } catch (err) {
@@ -134,43 +164,79 @@ function PhongChieu() {
         method: 'DELETE',
         headers: { Accept: 'application/json' },
       })
-      if (!res.ok) throw new Error('Lỗi hệ thống khi xóa')
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.message || 'Lỗi hệ thống khi xóa')
       fetchPhongChieu()
     } catch (err) {
       alert(err.message)
     }
   }
 
-  const renderSeatMap = (sucChua) => {
-    const GHE_MOI_HANG = 10
-    const tongSoGhe = Math.min(sucChua || 0, 500)
-    const soHang = Math.ceil(tongSoGhe / GHE_MOI_HANG)
-    const bangChuCai = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  // Bấm vào 1 ghế để đổi Thường <-> VIP
+  const handleToggleSeat = async (ghe) => {
+    const newType = ghe.loai_ghe === 'vip' ? 'thuong' : 'vip'
 
-    const seats = []
-    let dem = 0
+    // Cập nhật giao diện trước cho mượt
+    setDsGhe((prev) =>
+      prev.map((item) => (item.id === ghe.id ? { ...item, loai_ghe: newType } : item))
+    )
 
-    for (let i = 0; i < soHang; i++) {
-      const tenHang = bangChuCai[i] || `R${i + 1}`
-      const isVip = soHang >= 3 && i >= soHang - 2
-
-      for (let j = 1; j <= GHE_MOI_HANG; j++) {
-        if (dem < tongSoGhe) {
-          seats.push({ id: `${tenHang}${j}`, isVip })
-          dem++
-        }
-      }
+    try {
+      const res = await fetch(`${apiUrl}/ghe_ngoi/${ghe.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ loai_ghe: newType }),
+      })
+      if (!res.ok) throw new Error('Không thể cập nhật loại ghế')
+    } catch (err) {
+      alert(err.message)
+      fetchGheCuaPhong(selectedPhong.id)
     }
-
-    return seats
   }
+
+  // Bấm vào chữ cái đầu hàng (A, B, C...) để đổi nhanh cả hàng
+  const handleToggleRow = async (hangGhe, seatsInRow) => {
+    const allVip = seatsInRow.every((s) => s.loai_ghe === 'vip')
+    const newType = allVip ? 'thuong' : 'vip'
+
+    setDsGhe((prev) =>
+      prev.map((item) => (item.hang_ghe === hangGhe ? { ...item, loai_ghe: newType } : item))
+    )
+
+    try {
+      const res = await fetch(`${apiUrl}/phong_chieu/${selectedPhong.id}/hang_ghe`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ hang_ghe: hangGhe, loai_ghe: newType }),
+      })
+      if (!res.ok) throw new Error('Không thể cập nhật hàng ghế')
+    } catch (err) {
+      alert(err.message)
+      fetchGheCuaPhong(selectedPhong.id)
+    }
+  }
+
+  // Gom danh sách ghế thật theo từng hàng A, B, C...
+  const seatsByRow = dsGhe.reduce((acc, ghe) => {
+    if (!acc[ghe.hang_ghe]) acc[ghe.hang_ghe] = []
+    acc[ghe.hang_ghe].push(ghe)
+    return acc
+  }, {})
 
   return (
     <div className="pc-container">
       <div className="pc-header">
         <div>
           <h2 className="pc-title">Thiết lập phòng & ghế</h2>
-          <p className="pc-subtitle">Chọn một phòng bên dưới để xem trước sơ đồ ghế</p>
+          <p className="pc-subtitle">
+            Chọn phòng để xem sơ đồ thật • Bấm vào ghế hoặc chữ cái đầu hàng để đổi Thường / VIP
+          </p>
         </div>
         <button onClick={handleOpenAdd} className="pc-btn-primary">
           + Thêm phòng chiếu
@@ -196,6 +262,9 @@ function PhongChieu() {
                     <h3 className="pc-room-name">{phong.ten_phong}</h3>
                     <span className="pc-room-meta">
                       #{phong.id} • {phong.suc_chua} ghế
+                      {typeof phong.ghe_ngoi_count === 'number'
+                        ? ` (DB: ${phong.ghe_ngoi_count})`
+                        : ''}
                     </span>
                   </div>
                   <span className="pc-type-badge">{phong.loai_phong}</span>
@@ -226,7 +295,7 @@ function PhongChieu() {
                 Sơ đồ ghế: {selectedPhong.ten_phong} ({selectedPhong.loai_phong})
               </h3>
               <span style={{ fontSize: '13px', color: '#94a3b8' }}>
-                Tổng sức chứa: {selectedPhong.suc_chua} ghế
+                Tổng sức chứa: {selectedPhong.suc_chua} ghế • Đã đồng bộ: {dsGhe.length} ghế
               </span>
             </div>
 
@@ -244,17 +313,49 @@ function PhongChieu() {
 
           <div className="pc-screen">MÀN HÌNH CHIẾU</div>
 
-          <div className="pc-seat-grid">
-            {renderSeatMap(selectedPhong.suc_chua).map((seat) => (
-              <div
-                key={seat.id}
-                title={`Ghế ${seat.id} (${seat.isVip ? 'VIP' : 'Thường'})`}
-                className={`pc-seat ${seat.isVip ? 'vip' : ''}`}
-              >
-                {seat.id}
-              </div>
-            ))}
-          </div>
+          {loadingSeats ? (
+            <p style={{ textAlign: 'center', color: '#94a3b8', padding: '24px 0' }}>
+              Đang tải sơ đồ ghế...
+            </p>
+          ) : dsGhe.length === 0 ? (
+            <p style={{ textAlign: 'center', color: '#f59e0b', padding: '24px 0' }}>
+              Phòng này chưa có ghế trong Database. Hãy bấm nút "Sửa" → "Lưu cập nhật" để tự động
+              sinh ghế.
+            </p>
+          ) : (
+            <div className="pc-seat-rows">
+              {Object.entries(seatsByRow).map(([hangGhe, seatsInRow]) => (
+                <div key={hangGhe} className="pc-seat-row">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleRow(hangGhe, seatsInRow)}
+                    className="pc-row-label"
+                    title={`Bấm để đổi nhanh cả hàng ${hangGhe} giữa Thường và VIP`}
+                  >
+                    {hangGhe}
+                  </button>
+
+                  <div className="pc-row-seats">
+                    {seatsInRow.map((seat) => {
+                      const isVip = seat.loai_ghe === 'vip'
+                      return (
+                        <button
+                          type="button"
+                          key={seat.id}
+                          onClick={() => handleToggleSeat(seat)}
+                          title={`Ghế ${seat.hang_ghe}${seat.so_ghe} (${isVip ? 'VIP' : 'Thường'}) - Bấm để đổi`}
+                          className={`pc-seat ${isVip ? 'vip' : ''}`}
+                        >
+                          {seat.hang_ghe}
+                          {seat.so_ghe}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
