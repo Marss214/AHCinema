@@ -1,7 +1,13 @@
 <?php
 
-use App\Http\Controllers\PhongChieuController;
-Route::apiResource('phong_chieu', PhongChieuController::class);
-// Fix giai nen....qqqwww
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PhimController;
+use App\Http\Controllers\PhongChieuController;
+
+// Quản lý phim
 Route::apiResource('phim', PhimController::class);
+
+// Quản lý phòng chiếu & ghế ngồi
+Route::apiResource('phong_chieu', PhongChieuController::class);
+Route::put('ghe_ngoi/{gheId}', [PhongChieuController::class, 'capNhatLoaiGhe']);
+Route::put('phong_chieu/{phongId}/hang_ghe', [PhongChieuController::class, 'capNhatLoaiHangGhe']);
