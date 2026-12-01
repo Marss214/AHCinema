@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PhimController;
 use App\Http\Controllers\PhongChieuController;
+use App\Http\Controllers\SuatChieuController;
 
 // Quản lý phim
 Route::apiResource('phim', PhimController::class);
@@ -11,3 +12,5 @@ Route::apiResource('phim', PhimController::class);
 Route::apiResource('phong_chieu', PhongChieuController::class);
 Route::put('ghe_ngoi/{gheId}', [PhongChieuController::class, 'capNhatLoaiGhe']);
 Route::put('phong_chieu/{phongId}/hang_ghe', [PhongChieuController::class, 'capNhatLoaiHangGhe']);
+
+Route::apiResource('suat_chieu', SuatChieuController::class);
