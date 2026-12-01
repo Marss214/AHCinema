@@ -10,7 +10,7 @@ class SuatChieu extends Model
     use HasFactory;
 
     protected $table = 'suat_chieu';
-
+    public $timestamps = false;
     protected $fillable = [
         'phim_id',
         'phong_chieu_id',
