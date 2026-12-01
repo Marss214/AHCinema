@@ -437,7 +437,7 @@ function QuanLySuatChieu() {
                 <div className={`qlsc-time-preview ${gioKetThucPreview.quaNgay ? 'warning' : ''}`}>
                   {gioKetThucPreview.quaNgay ? (
                     <>
-                      ⚠️ Kết thúc dự kiến lúc <strong>{gioKetThucPreview.text}</strong> (lấn qua
+                        Kết thúc dự kiến lúc <strong>{gioKetThucPreview.text}</strong> (lấn qua
                       00:00 hôm sau) — vui lòng chọn giờ bắt đầu sớm hơn.
                     </>
                   ) : (
