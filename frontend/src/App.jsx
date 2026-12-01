@@ -4,6 +4,7 @@ import AdminLayout from './layouts/AdminLayout'
 import Home from './pages/user/Home'
 import PhongChieu from './pages/admin/PhongChieu'
 import QuanLyPhim from './pages/admin/QuanLyPhim'
+import QuanLySuatChieu from './pages/admin/QuanLySuatChieu'
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
@@ -30,7 +31,7 @@ function App() {
           <Route index element={<Placeholder title="Tổng quan kinh doanh" />} />
           <Route path="phim" element={<QuanLyPhim />} />
           <Route path="phong-chieu" element={<PhongChieu />} />
-          <Route path="suat-chieu" element={<Placeholder title="Quản lý suất chiếu" />} />
+          <Route path="suat-chieu" element={<QuanLySuatChieu />} />
           <Route path="don-hang" element={<Placeholder title="Quản lý vé & đơn hàng" />} />
           <Route path="nhan-vien" element={<Placeholder title="Quản lý nhân viên" />} />
         </Route>

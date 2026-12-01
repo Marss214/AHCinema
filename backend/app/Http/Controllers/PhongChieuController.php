@@ -224,8 +224,6 @@ class PhongChieuController extends Controller
         ]);
     }
 
-    // Tự động sinh ghế (<=100: 10 ghế/hàng, 101-150: 15 ghế/hàng -> tối đa 10 hàng A-J rất đẹp mắt)
-    // Ưu tiên dàn đủ 15 ghế/hàng ngang khớp màn hình trước rồi mới xuống hàng dọc
     private function taoSoDoGhe(int $phongChieuId, int $sucChua): void
     {
         $soGheMoiHang = 15;
