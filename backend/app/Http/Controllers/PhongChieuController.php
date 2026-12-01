@@ -58,8 +58,10 @@ class PhongChieuController extends Controller
             return response()->json(['message' => 'Lỗi! Không tìm thấy phòng.'], 404);
         }
 
-        $validated = $this->validatePhong($request);
+        // Truyền $id để bỏ qua chính phòng đang sửa khi kiểm tra trùng tên
+        $validated = $this->validatePhong($request, $id);
         $doiSucChua = (int) $validated['suc_chua'] !== (int) $phong->suc_chua;
+        $doiLoaiPhong = $validated['loai_phong'] !== $phong->loai_phong;
 
         if ($doiSucChua) {
             $daCoSuatChieu = DB::table('suat_chieu')
@@ -73,10 +75,22 @@ class PhongChieuController extends Controller
             }
         }
 
+        if ($doiLoaiPhong) {
+            $dangCoSuatChuaChieu = DB::table('suat_chieu')
+                ->where('phong_chieu_id', $id)
+                ->whereRaw("CONCAT(ngay_chieu, ' ', gio_ket_thuc) >= ?", [now()])
+                ->exists();
+
+            if ($dangCoSuatChuaChieu) {
+                return response()->json([
+                    'message' => 'Phòng đang có suất chiếu chưa kết thúc, không thể đổi loại phòng (2D/3D/IMAX).'
+                ], 422);
+            }
+        }
+
         DB::transaction(function () use ($phong, $validated, $doiSucChua) {
             $phong->update($validated);
 
-            // Nếu đổi sức chứa (hoặc phòng cũ chưa có ghế nào) thì tự sinh lại sơ đồ ghế
             if ($doiSucChua || $phong->gheNgoi()->count() === 0) {
                 GheNgoi::where('phong_chieu_id', $phong->id)->delete();
                 $this->taoSoDoGhe($phong->id, (int) $phong->suc_chua);
@@ -115,7 +129,7 @@ class PhongChieuController extends Controller
     }
 
     // Đổi loại 1 ghế cụ thể (thuong <-> vip)
-    public function capNhatLoaiGhe(Request $request, $gheId)
+   public function capNhatLoaiGhe(Request $request, $gheId)
     {
         $ghe = GheNgoi::find($gheId);
         if (!$ghe) {
@@ -126,6 +140,19 @@ class PhongChieuController extends Controller
             'loai_ghe' => 'required|in:thuong,vip',
         ]);
 
+        $dangCoVeHoatDong = DB::table('ve_ban')
+            ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+            ->where('ve_ban.ghe_id', $gheId)
+            ->where('ve_ban.trang_thai_ve', 'hop_le')
+            ->whereRaw("CONCAT(suat_chieu.ngay_chieu, ' ', suat_chieu.gio_ket_thuc) >= ?", [now()])
+            ->exists();
+
+        if ($dangCoVeHoatDong) {
+            return response()->json([
+                'message' => "Ghế {$ghe->hang_ghe}{$ghe->so_ghe} đang có khách đặt vé ở suất chiếu chưa kết thúc, không thể đổi loại ghế."
+            ], 422);
+        }
+
         $ghe->update(['loai_ghe' => $validated['loai_ghe']]);
 
         return response()->json([
@@ -134,13 +161,30 @@ class PhongChieuController extends Controller
         ], 200);
     }
 
-    // Đổi loại ghế cho cả 1 hàng (ví dụ đổi cả hàng D sang VIP)
+    // Đổi loại ghế cho cả 1 hàng (chặn nếu có bất kỳ ghế nào trong hàng đang có vé đặt)
     public function capNhatLoaiHangGhe(Request $request, $phongId)
     {
         $validated = $request->validate([
             'hang_ghe' => 'required|string|max:10',
             'loai_ghe' => 'required|in:thuong,vip',
         ]);
+
+        $gheIds = GheNgoi::where('phong_chieu_id', $phongId)
+            ->where('hang_ghe', $validated['hang_ghe'])
+            ->pluck('id');
+
+        $dangCoVeHoatDong = DB::table('ve_ban')
+            ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+            ->whereIn('ve_ban.ghe_id', $gheIds)
+            ->where('ve_ban.trang_thai_ve', 'hop_le')
+            ->whereRaw("CONCAT(suat_chieu.ngay_chieu, ' ', suat_chieu.gio_ket_thuc) >= ?", [now()])
+            ->exists();
+
+        if ($dangCoVeHoatDong) {
+            return response()->json([
+                'message' => "Hàng {$validated['hang_ghe']} đang có ghế được khách đặt ở suất chiếu chưa kết thúc, không thể đổi loại ghế cả hàng."
+            ], 422);
+        }
 
         GheNgoi::where('phong_chieu_id', $phongId)
             ->where('hang_ghe', $validated['hang_ghe'])
@@ -151,35 +195,39 @@ class PhongChieuController extends Controller
         ], 200);
     }
 
-    // Gom chung logic validate 2D/3D/IMAX cho cả store và update
-    private function validatePhong(Request $request): array
+    // Ràng buộc sức chứa tối đa 150 ghế
+    private function validatePhong(Request $request, $ignoreId = null): array
     {
+        $uniqueRule = 'unique:phong_chieu,ten_phong' . ($ignoreId ? ',' . $ignoreId : '');
+
         return $request->validate([
-            'ten_phong'  => 'required|string|max:255',
+            'ten_phong'  => ['required', 'string', 'max:255', $uniqueRule],
             'loai_phong' => 'required|in:2D,3D,IMAX',
             'suc_chua'   => [
                 'required',
                 'integer',
                 function ($attribute, $value, $fail) use ($request) {
                     $loai = $request->input('loai_phong');
-                    if ($loai === '2D' && ($value < 50 || $value > 300)) {
-                        $fail('Phòng 2D phải từ 50 đến 300 ghế.');
-                    }
                     if ($loai === '3D' && ($value < 30 || $value > 100)) {
-                        $fail('Phòng 3D (VIP) phải từ 30 đến 100 ghế.');
+                        $fail('Phòng 3D phải từ 30 đến 100 ghế.');
                     }
-                    if ($loai === 'IMAX' && ($value < 200 || $value > 500)) {
-                        $fail('Phòng IMAX phải từ 200 đến 500 ghế.');
+                    if ($loai === '2D' && ($value < 40 || $value > 150)) {
+                        $fail('Phòng 2D phải từ 40 đến 150 ghế.');
+                    }
+                    if ($loai === 'IMAX' && ($value < 80 || $value > 150)) {
+                        $fail('Phòng IMAX phải từ 80 đến 150 ghế.');
                     }
                 }
             ],
+        ], [
+            'ten_phong.unique' => 'Tên phòng chiếu này đã tồn tại.',
         ]);
     }
 
-    // Tự động sinh ghế (2 hàng cuối mặc định là VIP)
+    // Tự động sinh ghế (<=100: 10 ghế/hàng, 101-150: 15 ghế/hàng -> tối đa 10 hàng A-J rất đẹp mắt)
     private function taoSoDoGhe(int $phongChieuId, int $sucChua): void
     {
-        $soGheMoiHang = $sucChua <= 100 ? 10 : ($sucChua <= 240 ? 15 : 20);
+        $soGheMoiHang = $sucChua <= 100 ? 10 : 15;
         $tongSoHang = (int) ceil($sucChua / $soGheMoiHang);
         $soHangVip = $tongSoHang >= 3 ? 2 : 1;
 

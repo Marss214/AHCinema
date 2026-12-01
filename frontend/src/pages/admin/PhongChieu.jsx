@@ -190,7 +190,8 @@ function PhongChieu() {
         },
         body: JSON.stringify({ loai_ghe: newType }),
       })
-      if (!res.ok) throw new Error('Không thể cập nhật loại ghế')
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.message || 'Không thể cập nhật loại ghế')
     } catch (err) {
       alert(err.message)
       fetchGheCuaPhong(selectedPhong.id)
@@ -215,7 +216,8 @@ function PhongChieu() {
         },
         body: JSON.stringify({ hang_ghe: hangGhe, loai_ghe: newType }),
       })
-      if (!res.ok) throw new Error('Không thể cập nhật hàng ghế')
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.message || 'Không thể cập nhật hàng ghế')
     } catch (err) {
       alert(err.message)
       fetchGheCuaPhong(selectedPhong.id)
@@ -388,7 +390,7 @@ function PhongChieu() {
                   name="suc_chua"
                   value={formData.suc_chua}
                   onChange={handleInputChange}
-                  placeholder="2D: 50-300 | 3D: 30-100 | IMAX: 200-500"
+                  placeholder="3D: 30-100 | 2D: 40-150 | IMAX: 80-150"
                   className="pc-input"
                 />
               </div>
