@@ -69,3 +69,46 @@
   padding: 32px;
   overflow-y: auto;
 }
+
+.admin-sidebar-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-footer-link {
+  text-decoration: none;
+  color: #94a3b8;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.admin-footer-link:hover {
+  color: #f8fafc;
+}
+
+.admin-btn-logout {
+  background-color: transparent;
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-btn-logout:hover {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+.admin-main {
+  flex: 1;
+  padding: 32px;
+  overflow-x: auto;
+}

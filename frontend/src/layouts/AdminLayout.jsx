@@ -31,6 +31,15 @@ function AdminLayout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className="admin-sidebar-footer">
+          <Link to="/" className="admin-footer-link">
+            ← Về trang khách hàng
+          </Link>
+          <button type="button" onClick={handleLogout} className="admin-btn-logout">
+            Đăng xuất
+          </button>
+        </div>
       </aside>
 
       <main className="admin-main">
