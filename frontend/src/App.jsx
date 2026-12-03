@@ -12,6 +12,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import QuanLyNhanVien from './pages/admin/QuanLyNhanVien'
 import NhanVienLayout from './layouts/NhanVienLayout'
 import LichChieuHomNay from './pages/nhanvien/LichChieuHomNay'
+import SoatVe from './pages/nhanvien/SoatVe'
+import BanVeTaiQuay from './pages/nhanvien/BanVeTaiQuay'
 
 
 const Placeholder = ({ title }) => (
