@@ -1,7 +1,16 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import './AdminLayout.css'
 
 function AdminLayout() {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/dang-nhap', { replace: true })
+  }
+
   const menuItems = [
     { path: '/admin', label: 'Tổng quan kinh doanh', end: true },
     { path: '/admin/phim', label: 'Quản lý phim' },
@@ -15,7 +24,9 @@ function AdminLayout() {
     <div className="admin-wrapper">
       <aside className="admin-sidebar">
         <div className="admin-logo">
-          <span style={{ color: '#f43f5e' }}><span className="admin-logo-accent">AH</span>CINEMA</span>
+          <span style={{ color: '#f43f5e' }}>
+            <span className="admin-logo-accent">AH</span>CINEMA
+          </span>
           <span className="admin-badge">ADMIN</span>
         </div>
 
