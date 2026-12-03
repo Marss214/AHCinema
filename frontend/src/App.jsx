@@ -20,7 +20,6 @@ import ChonGhe from './pages/user/ChonGhe'
 import KhamPhaPhim from './pages/user/KhamPhaPhim'
 import TaiKhoan from './pages/user/TaiKhoan'
 
-
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
     <h2 style={{ color: '#fff', marginBottom: '8px' }}>{title}</h2>
@@ -31,57 +30,59 @@ const Placeholder = ({ title }) => (
 function App() {
   return (
     <AuthProvider>
-    <BrowserRouter>
-      <Routes>
-        {/* Luồng User (Khách hàng) */}
-        <Route path="/" element={<UserLayout />}>
-          <Route index element={<Home />} />
-          <Route path="/phim" element={<KhamPhaPhim />} />
-          <Route path="/phim/:id" element={<ChiTietPhim />} />
-          <Route path="/phim/:id/suat-chieu" element={<ChonSuatChieu />} />
-          <Route path="/dat-ve/:suatChieuId" element={<ChonGhe />} />
-          <Route path="/dang-nhap" element={<Login/>} />
-          <Route path="/dang-ky" element={<Register/>} />
+      <BrowserRouter>
+        <Routes>
+          {/* Luồng User (Khách hàng) */}
+          <Route path="/" element={<UserLayout />}>
+            <Route index element={<Home />} />
+            <Route path="phim" element={<KhamPhaPhim />} />
+            <Route path="phim/:id" element={<ChiTietPhim />} />
+            <Route path="phim/:id/suat-chieu" element={<ChonSuatChieu />} />
+            <Route path="dat-ve/:suatChieuId" element={<ChonGhe />} />
+            <Route path="dang-nhap" element={<Login />} />
+            <Route path="dang-ky" element={<Register />} />
+            <Route
+              path="tai-khoan"
+              element={
+                <ProtectedRoute allowedRoles={['khach_hang', 'nhan_vien', 'admin']}>
+                  <TaiKhoan />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
+
+          {/* Luồng Admin (Quản trị viên) */}
           <Route
-            path="/tai-khoan"
+            path="/admin"
             element={
-              <ProtectedRoute allowedRoles={['khach_hang', 'nhan_vien', 'admin']}>
-                <TaiKhoan />
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminLayout />
               </ProtectedRoute>
             }
-/>
-        </Route>
+          >
+            <Route index element={<Placeholder title="Tổng quan kinh doanh" />} />
+            <Route path="phim" element={<QuanLyPhim />} />
+            <Route path="phong-chieu" element={<PhongChieu />} />
+            <Route path="suat-chieu" element={<QuanLySuatChieu />} />
+            <Route path="don-hang" element={<Placeholder title="Quản lý vé & đơn hàng" />} />
+            <Route path="nhan-vien" element={<QuanLyNhanVien />} />
+          </Route>
 
-        {/* Luồng Admin (Quản trị viên) */}
-        <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={['admin']}>
-            <AdminLayout />
-          </ProtectedRoute>
-        }
-        >
-        <Route path="phim" element={<QuanLyPhim />} />
-        <Route path="phong-chieu" element={<PhongChieu />} />
-        <Route path="suat-chieu" element={<QuanLySuatChieu />} />
-        <Route path="nhan-vien" element={<QuanLyNhanVien />} />
-      </Route>
-
-      // Khóa toàn bộ nhóm /nhan-vien chỉ cho vai_tro === 'nhan_vien'
-      <Route
-        path="/nhan-vien"
-        element={
-          <ProtectedRoute allowedRoles={['nhan_vien']}>
-            <NhanVienLayout />
-          </ProtectedRoute>
-        }
-         >
-        <Route index element={<LichChieuHomNay />} />
-        <Route path="soat-ve" element={<SoatVe />} />
-        <Route path="ban-ve" element={<BanVeTaiQuay />} />
-      </Route>
-      </Routes>
-    </BrowserRouter>
+          {/* Khóa toàn bộ nhóm /nhan-vien chỉ cho vai_tro === 'nhan_vien' */}
+          <Route
+            path="/nhan-vien"
+            element={
+              <ProtectedRoute allowedRoles={['nhan_vien']}>
+                <NhanVienLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<LichChieuHomNay />} />
+            <Route path="soat-ve" element={<SoatVe />} />
+            <Route path="ban-ve" element={<BanVeTaiQuay />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
     </AuthProvider>
   )
 }
