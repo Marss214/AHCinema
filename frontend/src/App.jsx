@@ -14,6 +14,10 @@ import NhanVienLayout from './layouts/NhanVienLayout'
 import LichChieuHomNay from './pages/nhanvien/LichChieuHomNay'
 import SoatVe from './pages/nhanvien/SoatVe'
 import BanVeTaiQuay from './pages/nhanvien/BanVeTaiQuay'
+import ChiTietPhim from './pages/user/ChiTietPhim'
+import ChonSuatChieu from './pages/user/ChonSuatChieu'
+import ChonGhe from './pages/user/ChonGhe'
+import KhamPhaPhim from './pages/user/KhamPhaPhim'
 
 
 const Placeholder = ({ title }) => (
@@ -31,9 +35,10 @@ function App() {
         {/* Luồng User (Khách hàng) */}
         <Route path="/" element={<UserLayout />}>
           <Route index element={<Home />} />
-          <Route path="phim" element={<Placeholder title="Khám phá phim" />} />
-          <Route path="phim/:id" element={<Placeholder title="Chi tiết phim & Đặt vé" />} />
-          <Route path="tai-khoan" element={<Placeholder title="Tài khoản & Vé của tôi" />} />
+          <Route path="/phim" element={<KhamPhaPhim />} />
+          <Route path="/phim/:id" element={<ChiTietPhim />} />
+          <Route path="/phim/:id/suat-chieu" element={<ChonSuatChieu />} />
+          <Route path="/dat-ve/:suatChieuId" element={<ChonGhe />} />
           <Route path="/dang-nhap" element={<Login/>} />
           <Route path="/dang-ky" element={<Register/>} />
         </Route>
