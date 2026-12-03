@@ -1,0 +1,536 @@
+.tk-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.tk-layout {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Cột trái: Thẻ hồ sơ */
+.tk-profile-card {
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tk-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  border: 2px solid #475569;
+  color: #f8fafc;
+  font-size: 32px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.tk-name {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tk-role-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.14);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 22px;
+}
+
+.tk-info-list {
+  width: 100%;
+  border-top: 1px solid #1e293b;
+  border-bottom: 1px solid #1e293b;
+  padding: 16px 0;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.tk-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tk-info-item span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.tk-info-item strong {
+  font-size: 14px;
+  color: #f8fafc;
+  word-break: break-word;
+}
+
+.tk-btn-edit {
+  width: 100%;
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 10px;
+}
+
+.tk-btn-edit:hover {
+  background-color: #334155;
+}
+
+.tk-btn-logout {
+  width: 100%;
+  background: transparent;
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tk-btn-logout:hover {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+/* Cột phải: Thẻ danh sách vé */
+.tk-tickets-card {
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 26px 24px;
+}
+
+.tk-tickets-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tk-section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8fafc;
+  padding-left: 14px;
+  border-left: 4px solid #f43f5e;
+}
+
+.tk-filter-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tk-filter-btn {
+  background-color: #1e293b;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tk-filter-btn:hover {
+  color: #f8fafc;
+}
+
+.tk-filter-btn.active {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+.tk-ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tk-ticket-item {
+  background-color: #162032;
+  border: 1px solid #243247;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: border-color 0.2s;
+}
+
+.tk-ticket-item:hover {
+  border-color: #3b4f6e;
+}
+
+.tk-ticket-left {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  min-width: 0;
+}
+
+.tk-ticket-poster {
+  width: 64px;
+  height: 92px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background-color: #0f172a;
+}
+
+.tk-ticket-meta {
+  min-width: 0;
+}
+
+.tk-ticket-title {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tk-ticket-line {
+  margin: 0 0 4px 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.tk-ticket-line strong {
+  color: #f8fafc;
+}
+
+.tk-ticket-price {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.tk-ticket-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tk-status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.badge-valid {
+  background-color: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.badge-used {
+  background-color: rgba(100, 116, 139, 0.28);
+  color: #cbd5e1;
+}
+
+.badge-cancelled {
+  background-color: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
+
+.tk-code-tag {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.12);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.tk-ticket-right {
+  flex-shrink: 0;
+}
+
+.tk-btn-view-ticket {
+  background-color: #243247;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.tk-btn-view-ticket:hover {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+.tk-empty {
+  padding: 44px 20px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.tk-btn-explore {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: none;
+  background-color: #f43f5e;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Modal chung */
+.tk-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(2, 6, 23, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  padding: 20px;
+}
+
+.tk-modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 26px 24px;
+}
+
+.tk-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #1e293b;
+  color: #cbd5e1;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.tk-modal-title {
+  margin: 0 0 18px 0;
+  font-size: 19px;
+  color: #f8fafc;
+}
+
+/* Modal vé điện tử + QR */
+.tk-modal-ticket {
+  text-align: center;
+}
+
+.tk-e-ticket-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #f43f5e;
+}
+
+.tk-e-ticket-movie {
+  margin: 8px 0 18px 0;
+  font-size: 20px;
+  color: #f8fafc;
+}
+
+.tk-qr-wrap {
+  display: inline-block;
+  padding: 12px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.tk-qr-img {
+  display: block;
+  width: 170px;
+  height: 170px;
+}
+
+.tk-e-ticket-code {
+  font-family: monospace;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  margin-bottom: 18px;
+}
+
+.tk-e-ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  background-color: #162032;
+  border: 1px solid #243247;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: left;
+  margin-bottom: 14px;
+}
+
+.tk-e-ticket-grid span {
+  display: block;
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+.tk-e-ticket-grid strong {
+  font-size: 14px;
+  color: #f8fafc;
+}
+
+.tk-e-ticket-note {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Form chỉnh sửa */
+.tk-form-group {
+  margin-bottom: 14px;
+}
+
+.tk-form-group label {
+  display: block;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.tk-form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.tk-form-group input:focus {
+  border-color: #f43f5e;
+}
+
+.tk-form-divider {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 18px 0 12px;
+  padding-top: 14px;
+  border-top: 1px solid #1e293b;
+}
+
+.tk-alert-error {
+  background-color: rgba(244, 63, 94, 0.15);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.tk-alert-success {
+  background-color: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.tk-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.tk-btn-cancel {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tk-btn-save {
+  background-color: #f43f5e;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tk-btn-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 860px) {
+  .tk-layout {
+    grid-template-columns: 1fr;
+  }
+  .tk-ticket-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .tk-ticket-right,
+  .tk-btn-view-ticket {
+    width: 100%;
+  }
+}

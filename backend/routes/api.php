@@ -32,6 +32,7 @@ Route::get('suat_chieu/{id}/so-do-ghe', [VeBanController::class, 'soDoGhe']);
 
 // Đặt vé & xem lịch sử vé cá nhân 
 Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
+    Route::put('me', [AuthController::class, 'updateProfile']);
     Route::post('ve_ban', [VeBanController::class, 'store']);
     Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
 });
