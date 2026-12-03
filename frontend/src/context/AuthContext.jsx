@@ -60,7 +60,8 @@ export function AuthProvider({ children }) {
     token,
     loading,
     isAuthenticated: Boolean(user),
-    isAdmin: user?.vai_tro === 'admin' || user?.vai_tro === 'nhan_vien',
+    isAdmin: user?.vai_tro === 'admin',
+    isNhanVien: user?.vai_tro === 'nhan_vien',
     login,
     logout,
   }

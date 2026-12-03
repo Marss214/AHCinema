@@ -5,6 +5,7 @@ use App\Http\Controllers\PhimController;
 use App\Http\Controllers\PhongChieuController;
 use App\Http\Controllers\SuatChieuController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\NhanVienController;
 
 // Quản lý phim
 Route::apiResource('phim', PhimController::class);
@@ -20,3 +21,8 @@ Route::apiResource('suat_chieu', SuatChieuController::class);
 Route::post('auth/register', [AuthController::class, 'register']);
 Route::post('auth/login', [AuthController::class, 'login']);
 Route::get('auth/me', [AuthController::class, 'me']);
+
+// Chỉ tài khoản vai_tro = 'admin' mới được quản lý nhân viên
+Route::middleware('role:admin')->group(function () {
+    Route::apiResource('nhan_vien', NhanVienController::class)->except(['show']);
+});

@@ -1,0 +1,138 @@
+.nv-wrapper {
+  min-height: 100vh;
+  display: flex;
+  background-color: #0b0f19;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.nv-sidebar {
+  width: 250px;
+  background-color: #0f172a;
+  border-right: 1px solid #1e293b;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.nv-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 0 8px;
+}
+
+.nv-brand a {
+  text-decoration: none;
+  font-size: 20px;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.5px;
+}
+
+.nv-brand span {
+  color: #38bdf8;
+}
+
+.nv-badge {
+  background-color: rgba(56, 189, 248, 0.15);
+  color: #38bdf8 !important;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.nv-user-box {
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 20px;
+}
+
+.nv-user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.nv-user-email {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.nv-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.nv-link {
+  text-decoration: none;
+  color: #94a3b8;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.nv-link:hover {
+  background-color: #1e293b;
+  color: #f8fafc;
+}
+
+.nv-link.active {
+  background-color: #0284c7;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.nv-sidebar-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nv-footer-link {
+  text-decoration: none;
+  color: #94a3b8;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.nv-footer-link:hover {
+  color: #f8fafc;
+}
+
+.nv-btn-logout {
+  background-color: transparent;
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nv-btn-logout:hover {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+.nv-main {
+  flex: 1;
+  padding: 32px;
+  overflow-x: auto;
+}

@@ -49,8 +49,10 @@ function Login() {
       const from = location.state?.from
       if (from) {
         navigate(from, { replace: true })
-      } else if (data.user.vai_tro === 'admin' || data.user.vai_tro === 'nhan_vien') {
+      } else if (data.user.vai_tro === 'admin') {
         navigate('/admin/phim', { replace: true })
+      } else if (data.user.vai_tro === 'nhan_vien') {
+        navigate('/nhan-vien', { replace: true })
       } else {
         navigate('/', { replace: true })
       }
