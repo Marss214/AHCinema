@@ -129,4 +129,43 @@ class AuthController extends Controller
 
         return NguoiDung::find($decoded['uid']);
     }
+
+    // Cập nhật thông tin cá nhân (tên, SĐT, đổi mật khẩu tùy chọn)
+    public function updateProfile(Request $request)
+    {
+        $user = $request->attributes->get('auth_user');
+
+        $validated = $request->validate([
+            'ho_ten'        => 'required|string|max:100',
+            'so_dien_thoai' => 'nullable|regex:/^[0-9]{9,11}$/',
+            'mat_khau_cu'   => 'nullable|string',
+            'mat_khau_moi'  => 'nullable|string|min:6|max:100',
+        ], [
+            'ho_ten.required'     => 'Vui lòng nhập họ tên.',
+            'so_dien_thoai.regex' => 'Số điện thoại không hợp lệ (9–11 chữ số).',
+            'mat_khau_moi.min'    => 'Mật khẩu mới phải có ít nhất 6 ký tự.',
+        ]);
+
+        $payload = [
+            'ho_ten'        => trim($validated['ho_ten']),
+            'so_dien_thoai' => $validated['so_dien_thoai'] ?: null,
+        ];
+
+        // Nếu người dùng có nhập mật khẩu mới thì bắt buộc đối chiếu mật khẩu cũ
+        if (!empty($validated['mat_khau_moi'])) {
+            if (empty($validated['mat_khau_cu']) || !Hash::check($validated['mat_khau_cu'], $user->mat_khau)) {
+                return response()->json([
+                    'message' => 'Mật khẩu hiện tại không chính xác.',
+                ], 422);
+            }
+            $payload['mat_khau'] = Hash::make($validated['mat_khau_moi']);
+        }
+
+        $user->update($payload);
+
+        return response()->json([
+            'message' => 'Cập nhật thông tin thành công!',
+            'user'    => $user->fresh(),
+        ], 200);
+    }
 }

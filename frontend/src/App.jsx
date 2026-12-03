@@ -18,6 +18,7 @@ import ChiTietPhim from './pages/user/ChiTietPhim'
 import ChonSuatChieu from './pages/user/ChonSuatChieu'
 import ChonGhe from './pages/user/ChonGhe'
 import KhamPhaPhim from './pages/user/KhamPhaPhim'
+import TaiKhoan from './pages/user/TaiKhoan'
 
 
 const Placeholder = ({ title }) => (
@@ -41,6 +42,14 @@ function App() {
           <Route path="/dat-ve/:suatChieuId" element={<ChonGhe />} />
           <Route path="/dang-nhap" element={<Login/>} />
           <Route path="/dang-ky" element={<Register/>} />
+          <Route
+            path="/tai-khoan"
+            element={
+              <ProtectedRoute allowedRoles={['khach_hang', 'nhan_vien', 'admin']}>
+                <TaiKhoan />
+              </ProtectedRoute>
+            }
+/>
         </Route>
 
         {/* Luồng Admin (Quản trị viên) */}
