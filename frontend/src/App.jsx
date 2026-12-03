@@ -1,10 +1,14 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import Login from './pages/user/Login'
+import Register from './pages/user/Register'
 import UserLayout from './layouts/UserLayout'
 import AdminLayout from './layouts/AdminLayout'
 import Home from './pages/user/Home'
 import PhongChieu from './pages/admin/PhongChieu'
 import QuanLyPhim from './pages/admin/QuanLyPhim'
 import QuanLySuatChieu from './pages/admin/QuanLySuatChieu'
+
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
@@ -15,6 +19,7 @@ const Placeholder = ({ title }) => (
 
 function App() {
   return (
+    <AuthProvider>
     <BrowserRouter>
       <Routes>
         {/* Luồng User (Khách hàng) */}
@@ -23,7 +28,8 @@ function App() {
           <Route path="phim" element={<Placeholder title="Khám phá phim" />} />
           <Route path="phim/:id" element={<Placeholder title="Chi tiết phim & Đặt vé" />} />
           <Route path="tai-khoan" element={<Placeholder title="Tài khoản & Vé của tôi" />} />
-          <Route path="dang-nhap" element={<Placeholder title="Đăng nhập" />} />
+          <Route path="/dang-nhap" element={<Login/>} />
+          <Route path="/dang-ky" element={<Register/>} />
         </Route>
 
         {/* Luồng Admin (Quản trị viên) */}
@@ -37,6 +43,7 @@ function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+    </AuthProvider>
   )
 }
 

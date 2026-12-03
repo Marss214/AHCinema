@@ -1,0 +1,114 @@
+import { useState } from 'react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import './Auth.css'
+
+const API_URL = import.meta.env.VITE_API_URL || 'https://ahcinema.click/public/api'
+
+function Login() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { login } = useAuth()
+
+  const [email, setEmail] = useState('')
+  const [matKhau, setMatKhau] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setErrorMsg('')
+    setSubmitting(true)
+
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          mat_khau: matKhau,
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok) {
+        const firstError = data.errors
+          ? Object.values(data.errors)[0][0]
+          : data.message || 'Đăng nhập thất bại.'
+        setErrorMsg(firstError)
+        return
+      }
+
+      login(data.token, data.user)
+
+      // Nếu là admin/nhân viên thì vào trang quản trị, khách hàng thì quay lại trang trước hoặc trang chủ
+      const from = location.state?.from
+      if (from) {
+        navigate(from, { replace: true })
+      } else if (data.user.vai_tro === 'admin' || data.user.vai_tro === 'nhan_vien') {
+        navigate('/admin/phim', { replace: true })
+      } else {
+        navigate('/', { replace: true })
+      }
+    } catch (err) {
+      setErrorMsg('Không thể kết nối tới máy chủ Backend.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <Link to="/">
+            AH<span>CINEMA</span>
+          </Link>
+        </div>
+
+        <h1 className="auth-title">Đăng nhập</h1>
+        <p className="auth-subtitle">Đăng nhập để đặt vé và xem lịch sử giao dịch</p>
+
+        {errorMsg && <div className="auth-error">{errorMsg}</div>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="auth-group">
+            <label>Email</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+            />
+          </div>
+
+          <div className="auth-group">
+            <label>Mật khẩu</label>
+            <input
+              type="password"
+              required
+              value={matKhau}
+              onChange={(e) => setMatKhau(e.target.value)}
+              placeholder="Nhập mật khẩu..."
+            />
+          </div>
+
+          <button type="submit" className="auth-btn-submit" disabled={submitting}>
+            {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          Chưa có tài khoản? <Link to="/dang-ky">Đăng ký ngay</Link>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default Login

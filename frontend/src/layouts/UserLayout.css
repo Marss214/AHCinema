@@ -145,3 +145,30 @@
   color: #64748b;
   font-size: 13px;
 }
+.user-greeting {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-right: 4px;
+}
+
+.user-greeting strong {
+  color: #f8fafc;
+}
+
+.user-btn-logout {
+  background-color: transparent;
+  color: #fda4af;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.user-btn-logout:hover {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #fff;
+}
