@@ -8,6 +8,10 @@ import Home from './pages/user/Home'
 import PhongChieu from './pages/admin/PhongChieu'
 import QuanLyPhim from './pages/admin/QuanLyPhim'
 import QuanLySuatChieu from './pages/admin/QuanLySuatChieu'
+import ProtectedRoute from './components/ProtectedRoute'
+import QuanLyNhanVien from './pages/admin/QuanLyNhanVien'
+import NhanVienLayout from './layouts/NhanVienLayout'
+import LichChieuHomNay from './pages/nhanvien/LichChieuHomNay'
 
 
 const Placeholder = ({ title }) => (
@@ -33,14 +37,33 @@ function App() {
         </Route>
 
         {/* Luồng Admin (Quản trị viên) */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Placeholder title="Tổng quan kinh doanh" />} />
-          <Route path="phim" element={<QuanLyPhim />} />
-          <Route path="phong-chieu" element={<PhongChieu />} />
-          <Route path="suat-chieu" element={<QuanLySuatChieu />} />
-          <Route path="don-hang" element={<Placeholder title="Quản lý vé & đơn hàng" />} />
-          <Route path="nhan-vien" element={<Placeholder title="Quản lý nhân viên" />} />
-        </Route>
+        <Route
+        path="/admin"
+        element={
+          <ProtectedRoute allowedRoles={['admin']}>
+            <AdminLayout />
+          </ProtectedRoute>
+        }
+        >
+        <Route path="phim" element={<QuanLyPhim />} />
+        <Route path="phong-chieu" element={<PhongChieu />} />
+        <Route path="suat-chieu" element={<QuanLySuatChieu />} />
+        <Route path="nhan-vien" element={<QuanLyNhanVien />} />
+      </Route>
+
+      // Khóa toàn bộ nhóm /nhan-vien chỉ cho vai_tro === 'nhan_vien'
+      <Route
+        path="/nhan-vien"
+        element={
+          <ProtectedRoute allowedRoles={['nhan_vien']}>
+            <NhanVienLayout />
+          </ProtectedRoute>
+        }
+         >
+        <Route index element={<LichChieuHomNay />} />
+        <Route path="soat-ve" element={<SoatVe />} />
+        <Route path="ban-ve" element={<BanVeTaiQuay />} />
+      </Route>
       </Routes>
     </BrowserRouter>
     </AuthProvider>

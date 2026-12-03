@@ -3,8 +3,9 @@ import { useAuth } from '../context/AuthContext'
 import './UserLayout.css'
 
 function UserLayout() {
-  const { user, isAuthenticated, isAdmin, logout } = useAuth()
+ const { user, isAuthenticated, isAdmin, isNhanVien, logout } = useAuth()
   const navigate = useNavigate()
+  
 
   const handleLogout = () => {
     logout()
@@ -41,9 +42,14 @@ function UserLayout() {
                   Xin chào, <strong>{user.ho_ten}</strong>
                 </span>
 
-                {isAdmin && (
-                  <Link to="/admin/phong-chieu" className="user-btn-outline">
+               {isAdmin && (
+                  <Link to="/admin/phim" className="user-btn-outline">
                     Trang Admin
+                  </Link>
+                )}
+                {isNhanVien && (
+                  <Link to="/nhan-vien" className="user-btn-outline">
+                    Trang Nhân viên
                   </Link>
                 )}
 
