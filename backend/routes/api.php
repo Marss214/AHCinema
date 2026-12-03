@@ -6,7 +6,7 @@ use App\Http\Controllers\PhongChieuController;
 use App\Http\Controllers\SuatChieuController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NhanVienController;
-
+use App\Http\Controllers\VeBanController;
 // Quản lý phim
 Route::apiResource('phim', PhimController::class);
 
@@ -25,4 +25,13 @@ Route::get('auth/me', [AuthController::class, 'me']);
 // Chỉ tài khoản vai_tro = 'admin' mới được quản lý nhân viên
 Route::middleware('role:admin')->group(function () {
     Route::apiResource('nhan_vien', NhanVienController::class)->except(['show']);
+});
+
+// Xem sơ đồ ghế của suất chiếu 
+Route::get('suat_chieu/{id}/so-do-ghe', [VeBanController::class, 'soDoGhe']);
+
+// Đặt vé & xem lịch sử vé cá nhân 
+Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
+    Route::post('ve_ban', [VeBanController::class, 'store']);
+    Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
 });
