@@ -124,7 +124,7 @@ function ChiTietPhim() {
           <div className="ctp-meta-row">
             <span>⏱ {phim.thoi_luong} phút</span>
             <span>•</span>
-            <span>📅 Khởi chiếu: {formatDateVN(phim.ngay_cong_chieu)}</span>
+            <span> Khởi chiếu: {formatDateVN(phim.ngay_cong_chieu)}</span>
           </div>
 
           <div className="ctp-actions">
@@ -138,7 +138,7 @@ function ChiTietPhim() {
                 className="ctp-btn-primary"
                 onClick={() => navigate(`/phim/${phim.id}/suat-chieu`)}
               >
-                🎟 Đặt vé ngay
+                Đặt vé ngay
               </button>
             ) : (
               <button type="button" className="ctp-btn-disabled" disabled>
