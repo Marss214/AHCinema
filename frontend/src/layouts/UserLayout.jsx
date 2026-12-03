@@ -1,7 +1,16 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 import './UserLayout.css'
 
 function UserLayout() {
+  const { user, isAuthenticated, isAdmin, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
+
   return (
     <div className="user-wrapper">
       <header className="user-navbar">
@@ -26,13 +35,32 @@ function UserLayout() {
           </nav>
 
           <div className="user-nav-actions">
-            {/* Nút chuyển nhanh sang Admin để tiện test đồ án */}
-            <Link to="/admin/phong-chieu" className="user-btn-outline">
-              Trang Admin
-            </Link>
-            <Link to="/dang-nhap" className="user-btn-primary">
-              Đăng nhập
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <span className="user-greeting">
+                  Xin chào, <strong>{user.ho_ten}</strong>
+                </span>
+
+                {isAdmin && (
+                  <Link to="/admin/phong-chieu" className="user-btn-outline">
+                    Trang Admin
+                  </Link>
+                )}
+
+                <button type="button" onClick={handleLogout} className="user-btn-logout">
+                  Đăng xuất
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/dang-ky" className="user-btn-outline">
+                  Đăng ký
+                </Link>
+                <Link to="/dang-nhap" className="user-btn-primary">
+                  Đăng nhập
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
