@@ -6,6 +6,7 @@ use App\Models\VeBan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
 
 class VeBanController extends Controller
 {
@@ -318,6 +319,113 @@ class VeBanController extends Controller
         return response()->json([
             'message' => 'Thành công!',
             'data'    => $dsVe,
+        ], 200);
+    }
+
+    // 6. Webhook nhận thông báo chuyển khoản tự động từ SePay
+    public function webhookSepay(Request $request)
+    {
+        // Kiểm tra API Key từ Header Authorization: Apikey <KEY>
+        $expectedKey = env('SEPAY_WEBHOOK_API_KEY');
+        if ($expectedKey) {
+            $authHeader = trim((string) $request->header('Authorization', ''));
+            if ($authHeader !== 'Apikey ' . $expectedKey) {
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+            }
+        }
+
+        // Chỉ xử lý giao dịch tiền vào
+        if ($request->input('transferType') !== 'in') {
+            return response()->json(['success' => true, 'message' => 'Bỏ qua giao dịch tiền ra'], 200);
+        }
+
+        $soTienNhan = (float) $request->input('transferAmount', 0);
+        $noiDung = (string) $request->input('content', '');
+
+        // Tìm mã vé dạng AH261204BQOZQH hoặc AH261204-BQOZQH trong nội dung chuyển khoản
+        if (!preg_match('/AH(\d{6})-?([A-Z0-9]{6})/i', $noiDung, $matches)) {
+            return response()->json(['success' => true, 'message' => 'Không tìm thấy mã vé trong nội dung'], 200);
+        }
+
+        $maVeChuan = strtoupper('AH' . $matches[1] . '-' . $matches[2]);
+
+        $veGoc = VeBan::where('ma_ve', $maVeChuan)->first();
+        if (!$veGoc) {
+            return response()->json(['success' => true, 'message' => 'Không tìm thấy vé'], 200);
+        }
+
+        if ($veGoc->trang_thai_thanh_toan === 'da_thanh_toan') {
+            return response()->json(['success' => true, 'message' => 'Vé đã thanh toán trước đó'], 200);
+        }
+
+        if ($veGoc->trang_thai_thanh_toan !== 'cho_thanh_toan') {
+            return response()->json(['success' => true, 'message' => 'Đơn vé đã hết hạn hoặc bị hủy'], 200);
+        }
+
+        // Gom tất cả các vé đặt cùng 1 lần (cùng user, cùng suất chiếu, tạo trong vòng ±10 giây)
+        $mocThoiGian = Carbon::parse($veGoc->created_at);
+        $dsVeCungDon = VeBan::where('nguoi_dung_id', $veGoc->nguoi_dung_id)
+            ->where('suat_chieu_id', $veGoc->suat_chieu_id)
+            ->where('trang_thai_thanh_toan', 'cho_thanh_toan')
+            ->whereBetween('created_at', [
+                $mocThoiGian->copy()->subSeconds(10),
+                $mocThoiGian->copy()->addSeconds(10),
+            ])
+            ->get();
+
+        $tongCanThanhToan = (float) $dsVeCungDon->sum('tong_tien');
+
+        if ($soTienNhan < $tongCanThanhToan) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Số tiền chuyển khoản chưa đủ tổng đơn hàng',
+            ], 200);
+        }
+
+        // Cập nhật toàn bộ vé trong đơn sang đã thanh toán & hợp lệ
+        DB::table('ve_ban')
+            ->whereIn('id', $dsVeCungDon->pluck('id')->all())
+            ->update([
+                'trang_thai_thanh_toan' => 'da_thanh_toan',
+                'trang_thai_ve'         => 'hop_le',
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Đã kích hoạt vé thành công',
+        ], 200);
+    }
+
+    // 7. API để Frontend gọi kiểm tra định kỳ (polling) xem Webhook đã kích hoạt vé chưa
+    public function kiemTraTrangThai(Request $request)
+    {
+        $this->huyVeHetHan();
+        $user = $request->attributes->get('auth_user');
+
+        $validated = $request->validate([
+            've_ids'   => 'required|array|min:1',
+            've_ids.*' => 'required|integer',
+        ]);
+
+        $veIds = array_map('intval', $validated['ve_ids']);
+
+        $dsVe = VeBan::where('nguoi_dung_id', $user->id)
+            ->whereIn('id', $veIds)
+            ->get();
+
+        if ($dsVe->isEmpty()) {
+            return response()->json([
+                'da_thanh_toan' => false,
+                'da_huy'        => true,
+            ], 200);
+        }
+
+        $daThanhToanHet = $dsVe->every(fn ($v) => $v->trang_thai_thanh_toan === 'da_thanh_toan');
+        $biHuy = $dsVe->contains(fn ($v) => $v->trang_thai_ve === 'da_huy');
+
+        return response()->json([
+            'da_thanh_toan' => $daThanhToanHet,
+            'da_huy'        => $biHuy,
         ], 200);
     }
 }

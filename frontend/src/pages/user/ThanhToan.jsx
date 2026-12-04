@@ -1,9 +1,14 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useLocation, useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import './ThanhToan.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://ahcinema.click/public/api'
+
+// Thông tin tài khoản VietinBank đã liên kết SePay
+const SEPAY_BANK = 'VietinBank'
+const SEPAY_ACC = '106885932284'
+const SEPAY_ACC_NAME = 'DINH QUOC AN'
 
 const formatDateVN = (dateStr) => {
   if (!dateStr) return ''
@@ -17,27 +22,6 @@ const formatCountdown = (seconds) => {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-const PAYMENT_METHODS = [
-  {
-    id: 'vietqr',
-    name: 'Chuyển khoản ngân hàng (VietQR)',
-    desc: 'Quét mã QR bằng ứng dụng ngân hàng bất kỳ',
-    badge: 'Khuyên dùng',
-  },
-  {
-    id: 'momo',
-    name: 'Ví điện tử MoMo',
-    desc: 'Quét mã QR bằng ứng dụng MoMo',
-    badge: 'Nhanh',
-  },
-  {
-    id: 'vnpay',
-    name: 'VNPay / Thẻ ATM nội địa',
-    desc: 'Thanh toán qua cổng VNPay QR hoặc thẻ ngân hàng',
-    badge: 'Phổ biến',
-  },
-]
-
 function ThanhToan() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -48,19 +32,60 @@ function ThanhToan() {
   const tickets = orderState?.tickets || []
   const tongThanhToan = Number(orderState?.tongThanhToan || 0)
 
-  const [method, setMethod] = useState('vietqr')
   const [secondsLeft, setSecondsLeft] = useState(orderState?.giuGheGiay || 600)
-  const [processing, setProcessing] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
-  const [successData, setSuccessData] = useState(null)
+  const [isPaid, setIsPaid] = useState(false)
 
   const veIds = useMemo(() => tickets.map((t) => t.id), [tickets])
   const maDonHang = tickets[0]?.ma_ve || 'AHCINEMA'
 
+  // Nội dung chuyển khoản bắt buộc bắt đầu bằng SEVQR cho VietinBank (bỏ dấu gạch ngang)
+  const noiDungCK = `SEVQR ${maDonHang.replace(/-/g, '')}`
+
+  // Link ảnh QR chính thức từ SePay
+  const qrUrl = `https://qr.sepay.vn/img?acc=${SEPAY_ACC}&bank=${SEPAY_BANK}&amount=${tongThanhToan}&des=${encodeURIComponent(noiDungCK)}`
+
+  const checkPaymentStatus = useCallback(async (isManual = false) => {
+    if (!token || veIds.length === 0) return
+    if (isManual) {
+      setChecking(true)
+      setErrorMsg('')
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/ve_ban/kiem-tra-trang-thai`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ ve_ids: veIds }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+      if (res.ok) {
+        if (data.da_thanh_toan) {
+          setIsPaid(true)
+        } else if (data.da_huy) {
+          setSecondsLeft(0)
+          setErrorMsg('Phiên giữ ghế đã hết hạn hoặc bị hủy. Vui lòng chọn ghế lại.')
+        } else if (isManual) {
+          setErrorMsg('Hệ thống chưa ghi nhận giao dịch. Vui lòng đợi vài giây rồi thử lại.')
+        }
+      }
+    } catch {
+      if (isManual) setErrorMsg('Lỗi kết nối tới máy chủ.')
+    } finally {
+      if (isManual) setChecking(false)
+    }
+  }, [token, veIds])
+
   // Đếm ngược thời gian giữ ghế
   useEffect(() => {
-    if (!orderState || successData) return
+    if (!orderState || isPaid) return
 
     if (secondsLeft <= 0) {
       setErrorMsg('Hết thời gian giữ ghế (10 phút). Ghế đã được mở lại, vui lòng đặt lại.')
@@ -72,7 +97,18 @@ function ThanhToan() {
     }, 1000)
 
     return () => clearInterval(timer)
-  }, [secondsLeft, orderState, successData])
+  }, [secondsLeft, orderState, isPaid])
+
+  // Tự động kiểm tra trạng thái thanh toán mỗi 3 giây
+  useEffect(() => {
+    if (!orderState || isPaid || secondsLeft <= 0) return
+
+    const poll = setInterval(() => {
+      checkPaymentStatus(false)
+    }, 3000)
+
+    return () => clearInterval(poll)
+  }, [orderState, isPaid, secondsLeft, checkPaymentStatus])
 
   if (!orderState || !suat || tickets.length === 0) {
     return (
@@ -85,38 +121,6 @@ function ThanhToan() {
         </div>
       </div>
     )
-  }
-
-  const qrContent = `AHCINEMA|${method.toUpperCase()}|${maDonHang}|${tongThanhToan}`
-
-  const handleConfirmPayment = async () => {
-    if (secondsLeft <= 0) return
-    setProcessing(true)
-    setErrorMsg('')
-
-    try {
-      const res = await fetch(`${API_URL}/ve_ban/xac-nhan-thanh-toan`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ ve_ids: veIds }),
-      })
-
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        setErrorMsg(data.message || 'Không thể xác nhận thanh toán.')
-        return
-      }
-
-      setSuccessData(data)
-    } catch {
-      setErrorMsg('Lỗi kết nối tới máy chủ Backend.')
-    } finally {
-      setProcessing(false)
-    }
   }
 
   const handleCancelOrder = async () => {
@@ -133,7 +137,7 @@ function ThanhToan() {
         body: JSON.stringify({ ve_ids: veIds }),
       })
     } catch {
-      // Bỏ qua lỗi mạng khi hủy, vẫn điều hướng về trang chọn ghế
+      // Bỏ qua lỗi mạng khi hủy
     } finally {
       setCancelling(false)
       navigate(`/dat-ve/${suat.id}`, { replace: true })
@@ -145,8 +149,8 @@ function ThanhToan() {
       {/* Thanh tiêu đề + Đồng hồ giữ ghế */}
       <div className="tt-header">
         <div>
-          <h1 className="tt-title">Thanh toán đặt vé</h1>
-          <p className="tt-subtitle">Hoàn tất thanh toán trong thời gian giữ ghế để nhận vé điện tử</p>
+          <h1 className="tt-title">Thanh toán chuyển khoản VietQR</h1>
+          <p className="tt-subtitle">Quét mã QR bên dưới — hệ thống tự động xuất vé sau 1–3 giây</p>
         </div>
 
         <div className={`tt-timer-box ${secondsLeft <= 120 ? 'is-urgent' : ''}`}>
@@ -156,61 +160,32 @@ function ThanhToan() {
       </div>
 
       <div className="tt-layout">
-        {/* Cột trái: Chọn phương thức & Khung QR thanh toán */}
+        {/* Cột trái: Khung QR thanh toán thật */}
         <section className="tt-left">
           <div className="tt-card">
-            <h2 className="tt-section-title">1. Chọn phương thức thanh toán</h2>
-
-            <div className="tt-method-list">
-              {PAYMENT_METHODS.map((item) => (
-                <label
-                  key={item.id}
-                  className={`tt-method-item ${method === item.id ? 'active' : ''}`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value={item.id}
-                    checked={method === item.id}
-                    onChange={() => setMethod(item.id)}
-                  />
-                  <div className="tt-method-info">
-                    <div className="tt-method-name">
-                      <span>{item.name}</span>
-                      <span className="tt-method-badge">{item.badge}</span>
-                    </div>
-                    <p>{item.desc}</p>
-                  </div>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="tt-card">
-            <h2 className="tt-section-title">2. Quét mã thanh toán</h2>
+            <h2 className="tt-section-title">Quét mã QR bằng ứng dụng ngân hàng</h2>
 
             <div className="tt-qr-panel">
               <div className="tt-qr-frame">
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrContent)}`}
-                  alt="Mã QR thanh toán"
-                />
+                <img src={qrUrl} alt="Mã VietQR thanh toán AHCinema" />
               </div>
 
               <div className="tt-bank-info">
                 <div className="tt-bank-row">
-                  <span>Đơn vị thụ hưởng</span>
-                  <strong>CÔNG TY TNHH AHCINEMA</strong>
+                  <span>Ngân hàng</span>
+                  <strong>VietinBank</strong>
                 </div>
                 <div className="tt-bank-row">
-                  <span>Phương thức</span>
-                  <strong>
-                    {PAYMENT_METHODS.find((m) => m.id === method)?.name}
-                  </strong>
+                  <span>Số tài khoản</span>
+                  <strong>{SEPAY_ACC}</strong>
+                </div>
+                <div className="tt-bank-row">
+                  <span>Chủ tài khoản</span>
+                  <strong>{SEPAY_ACC_NAME}</strong>
                 </div>
                 <div className="tt-bank-row">
                   <span>Nội dung chuyển khoản</span>
-                  <strong className="tt-code-highlight">{maDonHang}</strong>
+                  <strong className="tt-code-highlight">{noiDungCK}</strong>
                 </div>
                 <div className="tt-bank-row">
                   <span>Số tiền cần thanh toán</span>
@@ -218,9 +193,10 @@ function ThanhToan() {
                     {tongThanhToan.toLocaleString('vi-VN')} đ
                   </strong>
                 </div>
+
                 <p className="tt-demo-note">
-                  Chế độ thanh toán mô phỏng: Sau khi kiểm tra đúng thông tin đơn hàng, bấm
-                  <strong> Xác nhận đã thanh toán</strong> để hệ thống xuất vé ngay.
+                  Vui lòng giữ nguyên <strong>nội dung chuyển khoản</strong> (bắt đầu bằng
+                  <strong> SEVQR</strong>) và đúng số tiền để hệ thống tự động kích hoạt vé.
                 </p>
               </div>
             </div>
@@ -283,16 +259,16 @@ function ThanhToan() {
           <button
             type="button"
             className="tt-btn-confirm"
-            disabled={processing || secondsLeft <= 0}
-            onClick={handleConfirmPayment}
+            disabled={checking || secondsLeft <= 0}
+            onClick={() => checkPaymentStatus(true)}
           >
-            {processing ? 'Đang xác nhận...' : 'Xác nhận đã thanh toán'}
+            {checking ? 'Đang kiểm tra giao dịch...' : 'Tôi đã chuyển khoản — Kiểm tra ngay'}
           </button>
 
           <button
             type="button"
             className="tt-btn-cancel"
-            disabled={processing || cancelling}
+            disabled={checking || cancelling}
             onClick={handleCancelOrder}
           >
             {cancelling ? 'Đang hủy...' : 'Hủy giao dịch & chọn lại ghế'}
@@ -300,14 +276,14 @@ function ThanhToan() {
         </aside>
       </div>
 
-      {/* Modal Thanh toán thành công */}
-      {successData && (
+      {/* Modal Thanh toán thành công (Tự bật khi Webhook xác nhận) */}
+      {isPaid && (
         <div className="tt-modal-backdrop">
           <div className="tt-modal">
             <div className="tt-modal-icon">✓</div>
             <h2>Thanh toán thành công!</h2>
             <p className="tt-modal-sub">
-              Vé điện tử của bạn đã được kích hoạt và lưu trong mục <strong>Vé của tôi</strong>.
+              Hệ thống đã nhận chuyển khoản. Vé điện tử đã sẵn sàng trong mục <strong>Vé của tôi</strong>.
             </p>
 
             <div className="tt-ticket-list">
