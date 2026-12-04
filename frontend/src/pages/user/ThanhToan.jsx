@@ -196,7 +196,7 @@ function ThanhToan() {
 
                 <p className="tt-demo-note">
                   Vui lòng giữ nguyên <strong>nội dung chuyển khoản</strong> (bắt đầu bằng
-                  <strong> SEVQR</strong>) và đúng số tiền để hệ thống tự động kích hoạt vé.
+                  <strong> SEVQR</strong>) và đúng số tiền.
                 </p>
               </div>
             </div>
@@ -262,7 +262,7 @@ function ThanhToan() {
             disabled={checking || secondsLeft <= 0}
             onClick={() => checkPaymentStatus(true)}
           >
-            {checking ? 'Đang kiểm tra giao dịch...' : 'Tôi đã chuyển khoản — Kiểm tra ngay'}
+            {checking ? 'Đang kiểm tra giao dịch...' : 'Xác thực thanh toán'}
           </button>
 
           <button
