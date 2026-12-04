@@ -31,9 +31,14 @@ Route::middleware('role:admin')->group(function () {
 Route::get('suat_chieu/{id}/so-do-ghe', [VeBanController::class, 'soDoGhe']);
 
 // Đặt vé & xem lịch sử vé cá nhân 
+// Route công khai để SePay bắn Webhook (bảo vệ bằng SEPAY_WEBHOOK_API_KEY)
+Route::post('webhook/sepay', [VeBanController::class, 'webhookSepay']);
+
+// Thêm route kiểm tra trạng thái vào nhóm đã đăng nhập:
 Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
     Route::put('profile', [AuthController::class, 'updateProfile']);
     Route::post('ve_ban', [VeBanController::class, 'store']);
+    Route::post('ve_ban/kiem-tra-trang-thai', [VeBanController::class, 'kiemTraTrangThai']);
     Route::post('ve_ban/xac-nhan-thanh-toan', [VeBanController::class, 'xacNhanThanhToan']);
     Route::post('ve_ban/huy-thanh-toan', [VeBanController::class, 'huyThanhToan']);
     Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
