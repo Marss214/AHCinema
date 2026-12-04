@@ -19,6 +19,7 @@ import ChonSuatChieu from './pages/user/ChonSuatChieu'
 import ChonGhe from './pages/user/ChonGhe'
 import KhamPhaPhim from './pages/user/KhamPhaPhim'
 import TaiKhoan from './pages/user/TaiKhoan'
+import ThanhToan from './pages/user/ThanhToan'
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
@@ -46,6 +47,14 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={['khach_hang', 'nhan_vien', 'admin']}>
                   <TaiKhoan />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="thanh-toan"
+              element={
+                <ProtectedRoute allowedRoles={['khach_hang', 'nhan_vien', 'admin']}>
+                  <ThanhToan />
                 </ProtectedRoute>
               }
             />

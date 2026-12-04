@@ -9,12 +9,28 @@ use Illuminate\Support\Str;
 
 class VeBanController extends Controller
 {
-    // Phụ thu ghế VIP so với giá vé gốc của suất chiếu (VNĐ)
     private const PHU_THU_VIP = 20000;
+    private const THOI_GIAN_GIU_GHE_PHUT = 10;
 
-    // 1. Lấy thông tin suất chiếu + sơ đồ ghế kèm trạng thái đã đặt / còn trống (Public)
+    // Tự động hủy các vé giữ chỗ quá 10 phút chưa thanh toán để nhả ghế
+    private function huyVeHetHan(): void
+    {
+        $hanChot = now()->subMinutes(self::THOI_GIAN_GIU_GHE_PHUT);
+
+        DB::table('ve_ban')
+            ->where('trang_thai_thanh_toan', 'cho_thanh_toan')
+            ->where('created_at', '<', $hanChot)
+            ->update([
+                'trang_thai_thanh_toan' => 'het_han',
+                'trang_thai_ve'         => 'da_huy',
+            ]);
+    }
+
+    // 1. Lấy thông tin suất chiếu + sơ đồ ghế
     public function soDoGhe($suatChieuId)
     {
+        $this->huyVeHetHan();
+
         $suat = DB::table('suat_chieu')
             ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
             ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
@@ -40,7 +56,7 @@ class VeBanController extends Controller
             return response()->json(['message' => 'Không tìm thấy suất chiếu.'], 404);
         }
 
-        // Lấy danh sách ID ghế đã có người mua (trừ vé đã hủy)
+        // Ghế đang bị khóa gồm cả ghế đã thanh toán lẫn ghế đang giữ chỗ chờ thanh toán
         $gheDaDatIds = DB::table('ve_ban')
             ->where('suat_chieu_id', $suatChieuId)
             ->where('trang_thai_ve', '!=', 'da_huy')
@@ -69,21 +85,23 @@ class VeBanController extends Controller
             });
 
         return response()->json([
-            'suat_chieu'  => $suat,
-            'phu_thu_vip' => self::PHU_THU_VIP,
+            'suat_chieu'    => $suat,
+            'phu_thu_vip'   => self::PHU_THU_VIP,
             'danh_sach_ghe' => $dsGhe,
         ], 200);
     }
 
-    // 2. Đặt vé (hỗ trợ chọn nhiều ghế trong 1 lần thanh toán, tối đa 8 ghế/lần)
+    // 2. Tạo vé (mặc định giữ ghế chờ thanh toán 10 phút; nhân viên quầy có thể truyền thanh_toan_ngay)
     public function store(Request $request)
     {
+        $this->huyVeHetHan();
         $user = $request->attributes->get('auth_user');
 
         $validated = $request->validate([
             'suat_chieu_id' => 'required|integer|exists:suat_chieu,id',
             'ghe_ids'       => 'required|array|min:1|max:8',
             'ghe_ids.*'     => 'required|integer|distinct',
+            'che_do'        => 'nullable|in:cho_thanh_toan,thanh_toan_ngay',
         ], [
             'suat_chieu_id.required' => 'Vui lòng chọn suất chiếu.',
             'suat_chieu_id.exists'   => 'Suất chiếu không tồn tại.',
@@ -94,7 +112,6 @@ class VeBanController extends Controller
 
         $suat = DB::table('suat_chieu')->where('id', $validated['suat_chieu_id'])->first();
 
-        // Không cho khách đặt online suất đã bắt đầu chiếu (nhân viên quầy vẫn bán được tới trước giờ kết thúc)
         $mocGio = $user->vai_tro === 'nhan_vien'
             ? $suat->ngay_chieu . ' ' . $suat->gio_ket_thuc
             : $suat->ngay_chieu . ' ' . $suat->gio_bat_dau;
@@ -107,7 +124,6 @@ class VeBanController extends Controller
 
         $gheIds = array_map('intval', $validated['ghe_ids']);
 
-        // Kiểm tra toàn bộ ghế gửi lên có thuộc đúng phòng của suất chiếu này không
         $dsGhe = DB::table('ghe_ngoi')
             ->where('phong_chieu_id', $suat->phong_chieu_id)
             ->whereIn('id', $gheIds)
@@ -120,8 +136,14 @@ class VeBanController extends Controller
             ], 422);
         }
 
-        // Giao dịch khóa dòng chống đặt trùng ghế
-        $ketQua = DB::transaction(function () use ($user, $suat, $gheIds, $dsGhe) {
+        // Chỉ nhân viên/admin mới được đặt chế độ thanh_toan_ngay bỏ qua bước Checkout
+        $thanhToanNgay = ($validated['che_do'] ?? 'cho_thanh_toan') === 'thanh_toan_ngay'
+            && in_array($user->vai_tro, ['nhan_vien', 'admin'], true);
+
+        $trangThaiTT = $thanhToanNgay ? 'da_thanh_toan' : 'cho_thanh_toan';
+        $trangThaiVe = $thanhToanNgay ? 'hop_le' : 'cho_thanh_toan';
+
+        $ketQua = DB::transaction(function () use ($user, $suat, $gheIds, $dsGhe, $trangThaiTT, $trangThaiVe) {
             $gheBiTrungIds = DB::table('ve_ban')
                 ->where('suat_chieu_id', $suat->id)
                 ->whereIn('ghe_id', $gheIds)
@@ -158,8 +180,8 @@ class VeBanController extends Controller
                     'suat_chieu_id'         => $suat->id,
                     'ghe_id'                => $gheId,
                     'tong_tien'             => $giaGhe,
-                    'trang_thai_thanh_toan' => 'da_thanh_toan',
-                    'trang_thai_ve'         => 'hop_le',
+                    'trang_thai_thanh_toan' => $trangThaiTT,
+                    'trang_thai_ve'         => $trangThaiVe,
                     'ma_ve'                 => $maVe,
                 ]);
 
@@ -174,7 +196,7 @@ class VeBanController extends Controller
             }
 
             return [
-                'tickets'        => $dsVeTao,
+                'tickets'         => $dsVeTao,
                 'tong_thanh_toan' => $tongThanhToan,
             ];
         });
@@ -184,15 +206,84 @@ class VeBanController extends Controller
         }
 
         return response()->json([
-            'message'         => 'Đặt vé thành công!',
+            'message'         => $thanhToanNgay ? 'Đặt vé thành công!' : 'Đã giữ ghế thành công! Vui lòng hoàn tất thanh toán.',
             'tong_thanh_toan' => $ketQua['tong_thanh_toan'],
+            'giu_ghe_giay'    => self::THOI_GIAN_GIU_GHE_PHUT * 60,
             'data'            => $ketQua['tickets'],
         ], 201);
     }
 
-    // 3. Lấy lịch sử vé của tài khoản đang đăng nhập (cho trang "Vé của tôi")
+    // 3. Xác nhận hoàn tất thanh toán cho các vé đang giữ chỗ
+    public function xacNhanThanhToan(Request $request)
+    {
+        $this->huyVeHetHan();
+        $user = $request->attributes->get('auth_user');
+
+        $validated = $request->validate([
+            've_ids'   => 'required|array|min:1',
+            've_ids.*' => 'required|integer',
+        ]);
+
+        $veIds = array_map('intval', $validated['ve_ids']);
+
+        $dsVe = VeBan::where('nguoi_dung_id', $user->id)
+            ->whereIn('id', $veIds)
+            ->where('trang_thai_thanh_toan', 'cho_thanh_toan')
+            ->get();
+
+        if ($dsVe->count() !== count($veIds)) {
+            return response()->json([
+                'message' => 'Phiên giữ ghế đã hết hạn hoặc đã bị hủy. Vui lòng chọn ghế lại.',
+            ], 422);
+        }
+
+        DB::table('ve_ban')
+            ->where('nguoi_dung_id', $user->id)
+            ->whereIn('id', $veIds)
+            ->update([
+                'trang_thai_thanh_toan' => 'da_thanh_toan',
+                'trang_thai_ve'         => 'hop_le',
+            ]);
+
+        return response()->json([
+            'message' => 'Thanh toán thành công! Vé điện tử đã sẵn sàng.',
+            'data'    => $dsVe->map(fn ($v) => [
+                'id'            => $v->id,
+                'ma_ve'         => $v->ma_ve,
+                'tong_tien'     => (float) $v->tong_tien,
+                'trang_thai_ve' => 'hop_le',
+            ]),
+        ], 200);
+    }
+
+    // 4. Hủy phiên thanh toán và nhả ghế ngay lập tức
+    public function huyThanhToan(Request $request)
+    {
+        $user = $request->attributes->get('auth_user');
+
+        $validated = $request->validate([
+            've_ids'   => 'required|array|min:1',
+            've_ids.*' => 'required|integer',
+        ]);
+
+        DB::table('ve_ban')
+            ->where('nguoi_dung_id', $user->id)
+            ->whereIn('id', array_map('intval', $validated['ve_ids']))
+            ->where('trang_thai_thanh_toan', 'cho_thanh_toan')
+            ->update([
+                'trang_thai_thanh_toan' => 'da_huy',
+                'trang_thai_ve'         => 'da_huy',
+            ]);
+
+        return response()->json([
+            'message' => 'Đã hủy giao dịch và nhả ghế.',
+        ], 200);
+    }
+
+    // 5. Lấy lịch sử vé của tài khoản đang đăng nhập
     public function veCuaToi(Request $request)
     {
+        $this->huyVeHetHan();
         $user = $request->attributes->get('auth_user');
 
         $dsVe = DB::table('ve_ban')
@@ -201,6 +292,7 @@ class VeBanController extends Controller
             ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
             ->join('ghe_ngoi', 've_ban.ghe_id', '=', 'ghe_ngoi.id')
             ->where('ve_ban.nguoi_dung_id', $user->id)
+            ->where('ve_ban.trang_thai_thanh_toan', '!=', 'cho_thanh_toan')
             ->orderByDesc('ve_ban.id')
             ->select(
                 've_ban.id',

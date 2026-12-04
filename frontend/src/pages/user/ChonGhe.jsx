@@ -89,7 +89,6 @@ function ChonGhe() {
   const handleBookTickets = async () => {
     if (selectedIds.length === 0) return
 
-    // Chưa đăng nhập -> chuyển sang đăng nhập rồi tự quay lại đúng trang này
     if (!isAuthenticated) {
       navigate('/dang-nhap', { state: { from: location.pathname } })
       return
@@ -109,24 +108,30 @@ function ChonGhe() {
         body: JSON.stringify({
           suat_chieu_id: Number(suatChieuId),
           ghe_ids: selectedIds,
+          che_do: 'cho_thanh_toan',
         }),
       })
 
       const data = await res.json().catch(() => ({}))
 
       if (!res.ok) {
-        setErrorMsg(data.message || 'Đặt vé thất bại. Vui lòng thử lại.')
-        // Tải lại sơ đồ ghế phòng trường hợp vừa có người khác đặt trùng
+        setErrorMsg(data.message || 'Không thể giữ ghế. Vui lòng thử lại.')
         fetchSoDoGhe()
         setSelectedIds([])
         return
       }
 
-      setBookingResult(data)
-      setSelectedIds([])
-      fetchSoDoGhe()
+      // Chuyển sang trang thanh toán kèm thông tin ghế vừa giữ
+      navigate('/thanh-toan', {
+        state: {
+          suat,
+          tickets: data.data || [],
+          tongThanhToan: data.tong_thanh_toan,
+          giuGheGiay: data.giu_ghe_giay || 600,
+        },
+      })
     } catch (err) {
-      setErrorMsg('Lỗi kết nối khi đặt vé.')
+      setErrorMsg('Lỗi kết nối khi giữ ghế.')
     } finally {
       setSubmitting(false)
     }
@@ -272,7 +277,7 @@ function ChonGhe() {
             {submitting
               ? 'Đang xử lý đặt vé...'
               : isAuthenticated
-                ? 'Xác nhận đặt vé'
+                ? 'Thanh toán'
                 : 'Đăng nhập để đặt vé'}
           </button>
         </aside>
