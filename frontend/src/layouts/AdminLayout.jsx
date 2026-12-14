@@ -12,7 +12,7 @@ function AdminLayout() {
   }
 
   const menuItems = [
-    { path: '/admin', label: 'Tổng quan kinh doanh', end: true },
+    { path: '/admin/Dashboard', label: 'Tổng quan kinh doanh', end: true },
     { path: '/admin/phim', label: 'Quản lý phim' },
     { path: '/admin/phong-chieu', label: 'Thiết lập phòng & ghế' },
     { path: '/admin/suat-chieu', label: 'Quản lý suất chiếu' },

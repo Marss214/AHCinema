@@ -21,6 +21,7 @@ import KhamPhaPhim from './pages/user/KhamPhaPhim'
 import TaiKhoan from './pages/user/TaiKhoan'
 import ThanhToan from './pages/user/ThanhToan'
 import VeBanTrongNgay from './pages/nhanvien/VeBanTrongNgay'
+import Dashboard from './pages/admin/Dashboard'
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
@@ -70,7 +71,7 @@ function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<Placeholder title="Tổng quan kinh doanh" />} />
+           <Route index element={<Dashboard />} />
             <Route path="phim" element={<QuanLyPhim />} />
             <Route path="phong-chieu" element={<PhongChieu />} />
             <Route path="suat-chieu" element={<QuanLySuatChieu />} />
