@@ -25,10 +25,10 @@ const formatDateTime = (str) => {
 }
 
 const renderStatus = (trangThai) => {
-  if (trangThai === 'hop_le') return <span className="ad-badge ad-badge-green">Hợp lệ</span>
-  if (trangThai === 'da_su_dung') return <span className="ad-badge ad-badge-blue">Đã soát</span>
-  if (trangThai === 'het_han') return <span className="ad-badge ad-badge-amber">Hết hạn</span>
-  return <span className="ad-badge ad-badge-red">Đã hủy</span>
+  if (trangThai === 'hop_le') return <span className="dash-badge dash-badge-green">Hợp lệ</span>
+  if (trangThai === 'da_su_dung') return <span className="dash-badge dash-badge-blue">Đã soát</span>
+  if (trangThai === 'het_han') return <span className="dash-badge dash-badge-amber">Hết hạn</span>
+  return <span className="dash-badge dash-badge-red">Đã hủy</span>
 }
 
 function Dashboard() {
@@ -88,27 +88,27 @@ function Dashboard() {
   const deltaPct = homQua > 0 ? Math.round(((homNay - homQua) / homQua) * 100) : homNay > 0 ? 100 : 0
 
   return (
-    <div className="ad-dash">
-      <div className="ad-dash-header">
+    <div className="dash-dash">
+      <div className="dash-dash-header">
         <div>
-          <h1 className="ad-dash-title">Tổng quan kinh doanh</h1>
-          <p className="ad-dash-sub">Theo dõi doanh thu, sản lượng vé, tỷ lệ lấp đầy và hiệu quả khai thác phim</p>
+          <h1 className="dash-dash-title">Tổng quan kinh doanh</h1>
+          <p className="dash-dash-sub">Theo dõi doanh thu, sản lượng vé, tỷ lệ lấp đầy và hiệu quả khai thác phim</p>
         </div>
 
-        <div className="ad-dash-actions">
-          <div className="ad-range-group">
+        <div className="dash-dash-actions">
+          <div className="dash-range-group">
             {[7, 14, 30].map((d) => (
               <button
                 key={d}
                 type="button"
-                className={`ad-range-btn ${days === d ? 'active' : ''}`}
+                className={`dash-range-btn ${days === d ? 'active' : ''}`}
                 onClick={() => setDays(d)}
               >
                 {d} ngày
               </button>
             ))}
           </div>
-          <button type="button" className="ad-dash-refresh" onClick={fetchDashboard} disabled={loading}>
+          <button type="button" className="dash-dash-refresh" onClick={fetchDashboard} disabled={loading}>
             {loading ? 'Đang tải...' : '↻ Làm mới'}
           </button>
         </div>
@@ -121,89 +121,89 @@ function Dashboard() {
       )}
 
       {loading && !data ? (
-        <div className="ad-panel" style={{ textAlign: 'center', color: '#94a3b8' }}>
+        <div className="dash-panel" style={{ textAlign: 'center', color: '#94a3b8' }}>
           Đang tổng hợp dữ liệu...
         </div>
       ) : (
         <>
           {/* Hàng 1: 4 thẻ KPI */}
-          <div className="ad-kpi-grid">
-            <div className="ad-kpi-card">
-              <div className="ad-kpi-top">
-                <span className="ad-kpi-label">Doanh thu hôm nay</span>
-                <span className={`ad-kpi-delta ${deltaPct >= 0 ? 'up' : 'down'}`}>
+          <div className="dash-kpi-grid">
+            <div className="dash-kpi-card">
+              <div className="dash-kpi-top">
+                <span className="dash-kpi-label">Doanh thu hôm nay</span>
+                <span className={`dash-kpi-delta ${deltaPct >= 0 ? 'up' : 'down'}`}>
                   {deltaPct >= 0 ? `+${deltaPct}%` : `${deltaPct}%`} vs hôm qua
                 </span>
               </div>
-              <strong className="ad-kpi-value" style={{ color: '#34d399' }}>
+              <strong className="dash-kpi-value" style={{ color: '#34d399' }}>
                 {homNay.toLocaleString('vi-VN')} đ
               </strong>
-              <span className="ad-kpi-note">
+              <span className="dash-kpi-note">
                 {kpi.ve_ban_hom_nay || 0} vé hôm nay • Hôm qua: {homQua.toLocaleString('vi-VN')} đ
               </span>
             </div>
 
-            <div className="ad-kpi-card">
-              <span className="ad-kpi-label">Doanh thu tháng này</span>
-              <strong className="ad-kpi-value" style={{ color: '#38bdf8' }}>
+            <div className="dash-kpi-card">
+              <span className="dash-kpi-label">Doanh thu tháng này</span>
+              <strong className="dash-kpi-value" style={{ color: '#38bdf8' }}>
                 {Number(kpi.doanh_thu_thang_nay || 0).toLocaleString('vi-VN')} đ
               </strong>
-              <span className="ad-kpi-note">
+              <span className="dash-kpi-note">
                 {kpi.ve_thang_nay || 0} vé • TB: {Number(kpi.gia_ve_trung_binh || 0).toLocaleString('vi-VN')} đ/vé
               </span>
             </div>
 
-            <div className="ad-kpi-card">
-              <span className="ad-kpi-label">Tổng vé đã phát hành</span>
-              <strong className="ad-kpi-value" style={{ color: '#fb7185' }}>
+            <div className="dash-kpi-card">
+              <span className="dash-kpi-label">Tổng vé đã phát hành</span>
+              <strong className="dash-kpi-value" style={{ color: '#fb7185' }}>
                 {kpi.tong_ve_da_ban || 0} vé
               </strong>
-              <span className="ad-kpi-note">
+              <span className="dash-kpi-note">
                 Tổng lũy kế: {Number(kpi.tong_doanh_thu || 0).toLocaleString('vi-VN')} đ
               </span>
             </div>
 
-            <div className="ad-kpi-card">
-              <span className="ad-kpi-label">Quy mô hệ thống</span>
-              <strong className="ad-kpi-value" style={{ color: '#a78bfa' }}>
+            <div className="dash-kpi-card">
+              <span className="dash-kpi-label">Quy mô hệ thống</span>
+              <strong className="dash-kpi-value" style={{ color: '#a78bfa' }}>
                 {kpi.tong_khach_hang || 0} KH
               </strong>
-              <span className="ad-kpi-note">
+              <span className="dash-kpi-note">
                 {kpi.tong_phim || 0} phim • {kpi.tong_phong || 0} phòng • {kpi.tong_suat_hom_nay || 0} suất hôm nay
               </span>
             </div>
           </div>
 
           {/* Hàng 2: Biểu đồ doanh thu + Kênh bán & Trạng thái vé */}
-          <div className="ad-main-grid">
-            <div className="ad-panel">
-              <div className="ad-panel-head">
-                <h2 className="ad-panel-title">Doanh thu {days} ngày gần nhất</h2>
-                <span className="ad-panel-meta">
+          <div className="dash-main-grid">
+            <div className="dash-panel">
+              <div className="dash-panel-head">
+                <h2 className="dash-panel-title">Doanh thu {days} ngày gần nhất</h2>
+                <span className="dash-panel-meta">
                   Tổng kỳ: <strong style={{ color: '#f8fafc' }}>{totalPeriodRev.toLocaleString('vi-VN')} đ</strong> ({totalPeriodTickets} vé)
                 </span>
               </div>
 
-              <div className="ad-chart-scroll">
-                <div className="ad-chart-wrap">
+              <div className="dash-chart-scroll">
+                <div className="dash-chart-wrap">
                   {chartData.map((d) => {
                     const pct = Math.round((Number(d.doanh_thu || 0) / maxDayRev) * 100)
                     return (
                       <div
                         key={d.ngay}
-                        className="ad-bar-col"
+                        className="dash-bar-col"
                         title={`${d.ngay}: ${Number(d.doanh_thu).toLocaleString('vi-VN')} đ (${d.so_ve} vé)`}
                       >
-                        <span className="ad-bar-amount">
+                        <span className="dash-bar-amount">
                           {d.doanh_thu > 0 ? formatShortMoney(d.doanh_thu) : '0'}
                         </span>
-                        <div className="ad-bar-track">
+                        <div className="dash-bar-track">
                           <div
-                            className="ad-bar-fill"
+                            className="dash-bar-fill"
                             style={{ height: `${d.doanh_thu > 0 ? Math.max(pct, 6) : 2}%` }}
                           />
                         </div>
-                        <span className="ad-bar-label">{d.nhan}</span>
+                        <span className="dash-bar-label">{d.nhan}</span>
                       </div>
                     )
                   })}
@@ -211,13 +211,13 @@ function Dashboard() {
               </div>
             </div>
 
-            <div className="ad-panel">
-              <div className="ad-panel-head">
-                <h2 className="ad-panel-title">Kênh bán & Trạng thái vé</h2>
+            <div className="dash-panel">
+              <div className="dash-panel-head">
+                <h2 className="dash-panel-title">Kênh bán & Trạng thái vé</h2>
               </div>
 
-              <div className="ad-split-block">
-                <div className="ad-split-legend">
+              <div className="dash-split-block">
+                <div className="dash-split-legend">
                   <span>
                     <strong style={{ color: '#38bdf8' }}>● Online:</strong> {kenh.online?.so_ve || 0} vé ({onlinePct}%)
                   </span>
@@ -225,30 +225,30 @@ function Dashboard() {
                     <strong style={{ color: '#f59e0b' }}>● Tại quầy:</strong> {kenh.tai_quay?.so_ve || 0} vé ({posPct}%)
                   </span>
                 </div>
-                <div className="ad-split-bar">
-                  <div className="ad-split-online" style={{ width: `${onlinePct}%` }} />
-                  <div className="ad-split-pos" style={{ width: `${posPct}%` }} />
+                <div className="dash-split-bar">
+                  <div className="dash-split-online" style={{ width: `${onlinePct}%` }} />
+                  <div className="dash-split-pos" style={{ width: `${posPct}%` }} />
                 </div>
-                <div className="ad-split-legend" style={{ color: '#94a3b8' }}>
+                <div className="dash-split-legend" style={{ color: '#94a3b8' }}>
                   <span>{Number(kenh.online?.doanh_thu || 0).toLocaleString('vi-VN')} đ</span>
                   <span>{Number(kenh.tai_quay?.doanh_thu || 0).toLocaleString('vi-VN')} đ</span>
                 </div>
               </div>
 
-              <div className="ad-status-grid">
-                <div className="ad-status-box">
+              <div className="dash-status-grid">
+                <div className="dash-status-box">
                   <span>Hợp lệ (Chờ xem)</span>
                   <strong style={{ color: '#34d399' }}>{stCount.hop_le}</strong>
                 </div>
-                <div className="ad-status-box">
+                <div className="dash-status-box">
                   <span>Đã soát (Check-in)</span>
                   <strong style={{ color: '#38bdf8' }}>{stCount.da_su_dung}</strong>
                 </div>
-                <div className="ad-status-box">
+                <div className="dash-status-box">
                   <span>Hết hạn (Qua giờ)</span>
                   <strong style={{ color: '#fbbf24' }}>{stCount.het_han}</strong>
                 </div>
-                <div className="ad-status-box">
+                <div className="dash-status-box">
                   <span>Đã hủy / Hết giữ chỗ</span>
                   <strong style={{ color: '#fb7185' }}>{stCount.da_huy}</strong>
                 </div>
@@ -257,33 +257,33 @@ function Dashboard() {
           </div>
 
           {/* Hàng 3: Top 5 phim + Tỷ lệ lấp đầy suất chiếu hôm nay */}
-          <div className="ad-two-col">
-            <div className="ad-panel">
-              <div className="ad-panel-head">
-                <h2 className="ad-panel-title">Top 5 phim doanh thu cao nhất</h2>
+          <div className="dash-two-col">
+            <div className="dash-panel">
+              <div className="dash-panel-head">
+                <h2 className="dash-panel-title">Top 5 phim doanh thu cao nhất</h2>
               </div>
               {topPhim.length === 0 ? (
-                <p className="ad-dash-sub">Chưa có dữ liệu doanh thu phim.</p>
+                <p className="dash-dash-sub">Chưa có dữ liệu doanh thu phim.</p>
               ) : (
-                <div className="ad-top-list">
+                <div className="dash-top-list">
                   {topPhim.map((phim) => {
                     const pct = Math.round((Number(phim.doanh_thu || 0) / maxMovieRev) * 100)
                     return (
-                      <div key={phim.id} className="ad-top-item">
+                      <div key={phim.id} className="dash-top-item">
                         <img
                           src={phim.anh_poster || '/images/godzilla.jpg'}
                           alt={phim.tieu_de}
-                          className="ad-top-poster"
+                          className="dash-top-poster"
                         />
-                        <div className="ad-top-info">
-                          <div className="ad-top-head">
-                            <span className="ad-top-name">{phim.tieu_de}</span>
-                            <span className="ad-top-rev">
+                        <div className="dash-top-info">
+                          <div className="dash-top-head">
+                            <span className="dash-top-name">{phim.tieu_de}</span>
+                            <span className="dash-top-rev">
                               {Number(phim.doanh_thu).toLocaleString('vi-VN')} đ
                             </span>
                           </div>
-                          <div className="ad-top-bar">
-                            <div className="ad-top-fill" style={{ width: `${pct}%` }} />
+                          <div className="dash-top-bar">
+                            <div className="dash-top-fill" style={{ width: `${pct}%` }} />
                           </div>
                           <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
                             {phim.so_ve} vé • Chiếm {phim.ty_le_doanh_thu}% tổng doanh thu
@@ -296,19 +296,19 @@ function Dashboard() {
               )}
             </div>
 
-            <div className="ad-panel">
-              <div className="ad-panel-head">
-                <h2 className="ad-panel-title">Tỷ lệ lấp đầy suất chiếu hôm nay</h2>
-                <Link to="/admin/suat-chieu" className="ad-link-btn">Quản lý suất →</Link>
+            <div className="dash-panel">
+              <div className="dash-panel-head">
+                <h2 className="dash-panel-title">Tỷ lệ lấp đầy suất chiếu hôm nay</h2>
+                <Link to="/admin/suat-chieu" className="dash-link-btn">Quản lý suất →</Link>
               </div>
               {suatHomNay.length === 0 ? (
-                <p className="ad-dash-sub">Hôm nay chưa có suất chiếu nào được lên lịch.</p>
+                <p className="dash-dash-sub">Hôm nay chưa có suất chiếu nào được lên lịch.</p>
               ) : (
-                <div className="ad-top-list">
+                <div className="dash-top-list">
                   {suatHomNay.map((s) => (
                     <div key={s.id}>
-                      <div className="ad-top-head">
-                        <span className="ad-top-name">
+                      <div className="dash-top-head">
+                        <span className="dash-top-name">
                           <strong>{(s.gio_bat_dau || '').slice(0, 5)}</strong> — {s.tieu_de}{' '}
                           <span style={{ color: '#94a3b8', fontWeight: 400 }}>({s.ten_phong})</span>
                         </span>
@@ -316,8 +316,8 @@ function Dashboard() {
                           {s.da_ban}/{s.tong_ghe} ghế ({s.ty_le}%)
                         </span>
                       </div>
-                      <div className="ad-top-bar">
-                        <div className="ad-top-fill pink" style={{ width: `${s.ty_le}%` }} />
+                      <div className="dash-top-bar">
+                        <div className="dash-top-fill pink" style={{ width: `${s.ty_le}%` }} />
                       </div>
                     </div>
                   ))}
@@ -327,22 +327,22 @@ function Dashboard() {
           </div>
 
           {/* Hàng 4: Bảng giao dịch đặt vé gần đây */}
-          <div className="ad-panel">
-            <div className="ad-panel-head">
-              <h2 className="ad-panel-title">10 giao dịch đặt vé gần nhất</h2>
-              <Link to="/admin/don-hang" className="ad-link-btn">Xem tất cả đơn vé →</Link>
+          <div className="dash-panel">
+            <div className="dash-panel-head">
+              <h2 className="dash-panel-title">10 giao dịch đặt vé gần nhất</h2>
+              <Link to="/admin/don-hang" className="dash-link-btn">Xem tất cả đơn vé →</Link>
             </div>
             {recentTickets.length === 0 ? (
-              <p className="ad-dash-sub">Chưa có giao dịch thanh toán nào.</p>
+              <p className="dash-dash-sub">Chưa có giao dịch thanh toán nào.</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
-                <table className="ad-table">
+                <table className="dash-table">
                   <thead>
                     <tr>
                       <th>Mã vé</th>
                       <th>Phim & Suất chiếu</th>
                       <th>Ghế</th>
-                      <th>Khách / Kênh</th>
+                      <th>Người đặt / Kênh</th>
                       <th>Thời gian đặt</th>
                       <th>Số tiền</th>
                       <th>Trạng thái</th>
