@@ -66,3 +66,6 @@ Route::middleware('role:admin')->group(function () {
     Route::post('admin/khach-hang/{id}/trang-thai', [KhachHangController::class, 'doiTrangThai']);
 });
 Route::get('phim/{phimId}/danh-gia', [DanhGiaController::class, 'danhSachTheoPhim']);
+
+Route::post('quen-mat-khau', [AuthController::class, 'guiMaQuenMatKhau']);
+Route::post('dat-lai-mat-khau', [AuthController::class, 'datLaiMatKhau']);

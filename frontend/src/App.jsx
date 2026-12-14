@@ -25,6 +25,7 @@ import Dashboard from './pages/admin/Dashboard'
 import QuanLyDonHang from './pages/admin/QuanLyDonHang'
 import QuanLyDanhGia from './pages/admin/QuanLyDanhGia'
 import QuanLyKhachHang from './pages/admin/QuanLyKhachHang'
+import QuenMatKhau from './pages/user/QuenMatKhau'
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
@@ -47,6 +48,7 @@ function App() {
             <Route path="dat-ve/:suatChieuId" element={<ChonGhe />} />
             <Route path="dang-nhap" element={<Login />} />
             <Route path="dang-ky" element={<Register />} />
+            <Route path="quen-mat-khau" element={<QuenMatKhau />} />
             <Route
               path="tai-khoan"
               element={
