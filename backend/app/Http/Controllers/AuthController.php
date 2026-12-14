@@ -65,6 +65,11 @@ class AuthController extends Controller
                 'message' => 'Email hoặc mật khẩu không chính xác.',
             ], 401);
         }
+        if (($user->trang_thai ?? 'hoat_dong') === 'bi_khoa') {
+                 return response()->json([
+        'message' => 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+         ], 403);
+}
 
         $token = self::taoToken($user);
 

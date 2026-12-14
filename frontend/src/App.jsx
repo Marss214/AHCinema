@@ -23,6 +23,8 @@ import ThanhToan from './pages/user/ThanhToan'
 import VeBanTrongNgay from './pages/nhanvien/VeBanTrongNgay'
 import Dashboard from './pages/admin/Dashboard'
 import QuanLyDonHang from './pages/admin/QuanLyDonHang'
+import QuanLyDanhGia from './pages/admin/QuanLyDanhGia'
+import QuanLyKhachHang from './pages/admin/QuanLyKhachHang'
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
@@ -78,6 +80,8 @@ function App() {
             <Route path="suat-chieu" element={<QuanLySuatChieu />} />
             <Route path="nhan-vien" element={<QuanLyNhanVien />} />
             <Route path="don-hang" element={<QuanLyDonHang />} />
+            <Route path="danh-gia" element={<QuanLyDanhGia />} />
+            <Route path="khach-hang" element={<QuanLyKhachHang />} />
           </Route>
 
           {/* Khóa toàn bộ nhóm /nhan-vien chỉ cho vai_tro === 'nhan_vien' */}
