@@ -42,6 +42,7 @@ Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
     Route::post('ve_ban/xac-nhan-thanh-toan', [VeBanController::class, 'xacNhanThanhToan']);
     Route::post('ve_ban/huy-thanh-toan', [VeBanController::class, 'huyThanhToan']);
     Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
+    Route::post('phim/{phimId}/danh-gia', [DanhGiaController::class, 'luuDanhGia']);
 });
 
 Route::middleware('role:nhan_vien,admin')->group(function () {
@@ -56,4 +57,6 @@ Route::middleware('role:admin')->group(function () {
     Route::get('admin/dashboard', [VeBanController::class, 'thongKeDashboard']);
     Route::get('admin/ve-ban', [VeBanController::class, 'danhSachVeAdmin']);
     Route::post('admin/ve-ban/{id}/huy', [VeBanController::class, 'huyVeAdmin']);
+    Route::post('admin/danh-gia/{id}/trang-thai', [DanhGiaController::class, 'doiTrangThai']);
 });
+Route::get('phim/{phimId}/danh-gia', [DanhGiaController::class, 'danhSachTheoPhim']);
