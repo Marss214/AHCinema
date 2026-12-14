@@ -886,4 +886,145 @@ class VeBanController extends Controller
             'giao_dich_gan_day' => $giaoDichGanDay,
         ], 200);
     }
+    // 13. [Admin] Danh sách & bộ lọc toàn bộ vé / đơn hàng
+    public function danhSachVeAdmin(Request $request)
+    {
+        $this->huyVeHetHan();
+        $bayGio = now()->format('Y-m-d H:i:s');
+
+        $keyword = trim((string) $request->query('keyword', ''));
+        $trangThai = (string) $request->query('trang_thai', 'all');
+        $kenh = (string) $request->query('kenh', 'all');
+        $tuNgay = $request->query('tu_ngay');
+        $denNgay = $request->query('den_ngay');
+
+        $query = DB::table('ve_ban')
+            ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+            ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
+            ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
+            ->join('ghe_ngoi', 've_ban.ghe_id', '=', 'ghe_ngoi.id')
+            ->leftJoin('nguoi_dung', 've_ban.nguoi_dung_id', '=', 'nguoi_dung.id')
+            ->orderByDesc('ve_ban.id')
+            ->select(
+                've_ban.id',
+                've_ban.ma_ve',
+                've_ban.tong_tien',
+                've_ban.trang_thai_thanh_toan',
+                've_ban.trang_thai_ve',
+                've_ban.created_at',
+                'suat_chieu.ngay_chieu',
+                'suat_chieu.gio_bat_dau',
+                'suat_chieu.gio_ket_thuc',
+                'phim.tieu_de',
+                'phim.anh_poster',
+                'phong_chieu.ten_phong',
+                'phong_chieu.loai_phong',
+                'ghe_ngoi.hang_ghe',
+                'ghe_ngoi.so_ghe',
+                'ghe_ngoi.loai_ghe',
+                'nguoi_dung.ho_ten as ten_nguoi_dat',
+                'nguoi_dung.email as email_nguoi_dat',
+                'nguoi_dung.so_dien_thoai as sdt_nguoi_dat',
+                'nguoi_dung.vai_tro as vai_tro_nguoi_dat'
+            );
+
+        if ($keyword !== '') {
+            $like = '%' . $keyword . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('ve_ban.ma_ve', 'like', $like)
+                    ->orWhere('phim.tieu_de', 'like', $like)
+                    ->orWhere('nguoi_dung.ho_ten', 'like', $like)
+                    ->orWhere('nguoi_dung.email', 'like', $like);
+            });
+        }
+
+        if ($tuNgay) {
+            $query->whereDate('ve_ban.created_at', '>=', $tuNgay);
+        }
+
+        if ($denNgay) {
+            $query->whereDate('ve_ban.created_at', '<=', $denNgay);
+        }
+
+        $dsVe = $query->get()->map(function ($ve) use ($bayGio) {
+            $ketThuc = $ve->ngay_chieu . ' ' . $ve->gio_ket_thuc;
+
+            // Tính trạng thái hiển thị thực tế
+            if ($ve->trang_thai_thanh_toan === 'cho_thanh_toan') {
+                $ve->trang_thai_hien_thi = 'cho_thanh_toan';
+            } elseif ($ve->trang_thai_ve === 'hop_le' && $ketThuc < $bayGio) {
+                $ve->trang_thai_hien_thi = 'het_han';
+            } else {
+                $ve->trang_thai_hien_thi = $ve->trang_thai_ve;
+            }
+
+            // Phân loại kênh bán
+            $ve->kenh_ban = ($ve->vai_tro_nguoi_dat === 'nhan_vien') ? 'tai_quay' : 'online';
+
+            // Có được phép hủy hay không (chỉ hủy khi chưa soát, chưa hủy và chưa quá giờ chiếu)
+            $ve->co_the_huy = (
+                $ve->trang_thai_ve !== 'da_huy'
+                && $ve->trang_thai_ve !== 'da_su_dung'
+                && $ketThuc >= $bayGio
+            );
+
+            return $ve;
+        });
+
+        // Lọc theo trạng thái & kênh sau khi đã tính toán động
+        if ($trangThai !== 'all') {
+            $dsVe = $dsVe->where('trang_thai_hien_thi', $trangThai)->values();
+        }
+
+        if ($kenh !== 'all') {
+            $dsVe = $dsVe->where('kenh_ban', $kenh)->values();
+        }
+
+        // Thống kê nhanh theo bộ lọc hiện tại
+        $veDoanhThu = $dsVe->filter(function ($v) {
+            return $v->trang_thai_thanh_toan === 'da_thanh_toan' && $v->trang_thai_ve !== 'da_huy';
+        });
+
+        return response()->json([
+            'thong_ke' => [
+                'tong_ve'        => $dsVe->count(),
+                'tong_doanh_thu' => (float) $veDoanhThu->sum('tong_tien'),
+                'hop_le'         => $dsVe->where('trang_thai_hien_thi', 'hop_le')->count(),
+                'da_su_dung'     => $dsVe->where('trang_thai_hien_thi', 'da_su_dung')->count(),
+                'het_han'        => $dsVe->where('trang_thai_hien_thi', 'het_han')->count(),
+                'da_huy'         => $dsVe->where('trang_thai_hien_thi', 'da_huy')->count(),
+            ],
+            'data' => $dsVe->values(),
+        ], 200);
+    }
+
+    // 14. [Admin] Hủy vé và giải phóng ghế
+    public function huyVeAdmin($id)
+    {
+        $ve = VeBan::find($id);
+        if (!$ve) {
+            return response()->json(['message' => 'Không tìm thấy vé cần hủy.'], 404);
+        }
+
+        if ($ve->trang_thai_ve === 'da_huy') {
+            return response()->json(['message' => 'Vé này đã được hủy trước đó.'], 422);
+        }
+
+        if ($ve->trang_thai_ve === 'da_su_dung') {
+            return response()->json(['message' => 'Không thể hủy vé đã được soát vào rạp.'], 422);
+        }
+
+        $suat = DB::table('suat_chieu')->where('id', $ve->suat_chieu_id)->first();
+        if ($suat && ($suat->ngay_chieu . ' ' . $suat->gio_ket_thuc) < now()->format('Y-m-d H:i:s')) {
+            return response()->json(['message' => 'Không thể hủy vé của suất chiếu đã kết thúc.'], 422);
+        }
+
+        $ve->trang_thai_ve = 'da_huy';
+        $ve->save();
+
+        return response()->json([
+            'message' => "Đã hủy vé {$ve->ma_ve} và giải phóng ghế thành công.",
+            'data'    => $ve,
+        ], 200);
+    }
 }

@@ -54,4 +54,6 @@ Route::middleware('role:nhan_vien,admin')->group(function () {
 
 Route::middleware('role:admin')->group(function () {
     Route::get('admin/dashboard', [VeBanController::class, 'thongKeDashboard']);
+    Route::get('admin/ve-ban', [VeBanController::class, 'danhSachVeAdmin']);
+    Route::post('admin/ve-ban/{id}/huy', [VeBanController::class, 'huyVeAdmin']);
 });
