@@ -76,7 +76,6 @@ function App() {
             <Route path="phim" element={<QuanLyPhim />} />
             <Route path="phong-chieu" element={<PhongChieu />} />
             <Route path="suat-chieu" element={<QuanLySuatChieu />} />
-            <Route path="don-hang" element={<Placeholder title="Quản lý vé & đơn hàng" />} />
             <Route path="nhan-vien" element={<QuanLyNhanVien />} />
             <Route path="don-hang" element={<QuanLyDonHang />} />
           </Route>
