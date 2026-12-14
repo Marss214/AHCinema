@@ -1,0 +1,307 @@
+.dg-section {
+  margin-top: 36px;
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 24px;
+  color: #f8fafc;
+}
+
+.dg-title {
+  margin: 0 0 18px 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.dg-overview {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #1e293b;
+  align-items: center;
+}
+
+.dg-score-box {
+  text-align: center;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 18px 14px;
+}
+
+.dg-score-num {
+  font-size: 40px;
+  font-weight: 800;
+  color: #fbbf24;
+  line-height: 1;
+}
+
+.dg-score-stars {
+  color: #fbbf24;
+  font-size: 16px;
+  margin: 8px 0 4px;
+}
+
+.dg-score-count {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.dg-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dg-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.dg-bar-label {
+  width: 44px;
+  white-space: nowrap;
+}
+
+.dg-bar-track {
+  flex: 1;
+  height: 8px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dg-bar-fill {
+  height: 100%;
+  background: #fbbf24;
+  border-radius: 999px;
+}
+
+.dg-bar-num {
+  width: 28px;
+  text-align: right;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Khối yêu cầu đăng nhập */
+.dg-login-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #0f172a;
+  border: 1px dashed #334155;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 22px;
+}
+
+.dg-login-box p {
+  margin: 0;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+/* Form đánh giá */
+.dg-form {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+
+.dg-form-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dg-star-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.dg-star-btn {
+  background: transparent;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #334155;
+  padding: 0 2px;
+  line-height: 1;
+  transition: transform 0.12s, color 0.12s;
+}
+
+.dg-star-btn.active {
+  color: #fbbf24;
+}
+
+.dg-star-btn:hover {
+  transform: scale(1.12);
+}
+
+.dg-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 86px;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px;
+  color: #f8fafc;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+}
+
+.dg-textarea:focus {
+  border-color: #f43f5e;
+}
+
+.dg-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.dg-note {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.dg-btn-primary {
+  background: #f43f5e;
+  color: #ffffff;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.dg-btn-primary:hover:not(:disabled) {
+  background: #e11d48;
+}
+
+.dg-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.dg-alert {
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.dg-alert-error {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+
+.dg-alert-success {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+/* Danh sách đánh giá */
+.dg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dg-item {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.dg-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dg-user-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: #f8fafc;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dg-verified {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+.dg-date {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.dg-item-stars {
+  color: #fbbf24;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.dg-item-content {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  white-space: pre-line;
+}
+
+.dg-btn-hide {
+  background: transparent;
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fb7185;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dg-btn-hide:hover {
+  background: rgba(244, 63, 94, 0.15);
+}
+
+@media (max-width: 680px) {
+  .dg-overview {
+    grid-template-columns: 1fr;
+  }
+}

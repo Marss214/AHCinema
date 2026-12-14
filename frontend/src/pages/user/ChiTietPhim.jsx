@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import DanhGiaPhim from '../../components/DanhGiaPhim'
 import './ChiTietPhim.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://ahcinema.click/public/api'
@@ -171,6 +172,7 @@ function ChiTietPhim() {
           </div>
         </section>
       )}
+      <DanhGiaPhim phimId={phim.id} />
     </div>
   )
 }
