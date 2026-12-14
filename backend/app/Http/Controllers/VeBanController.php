@@ -666,11 +666,18 @@ class VeBanController extends Controller
             'danh_sach_ve' => $dsVe,
         ], 200);
     }
-    // 12. [Admin] Thống kê tổng quan Dashboard
-    public function thongKeDashboard()
+    // 12. [Admin] Thống kê tổng quan Dashboard (chi tiết)
+    public function thongKeDashboard(Request $request)
     {
         $this->huyVeHetHan();
+
+        $days = (int) $request->query('days', 7);
+        if (!in_array($days, [7, 14, 30], true)) {
+            $days = 7;
+        }
+
         $homNay = now()->format('Y-m-d');
+        $homQua = now()->subDay()->format('Y-m-d');
         $bayGio = now()->format('Y-m-d H:i:s');
         $dauThang = now()->startOfMonth()->format('Y-m-d 00:00:00');
 
@@ -680,41 +687,92 @@ class VeBanController extends Controller
 
         $tongDoanhThu = (float) (clone $baseQuery)->sum('tong_tien');
         $tongVeDaBan = (clone $baseQuery)->count();
+        $giaVeTrungBinh = $tongVeDaBan > 0 ? round($tongDoanhThu / $tongVeDaBan) : 0;
 
-        $doanhThuHomNay = (float) (clone $baseQuery)
-            ->whereDate('created_at', $homNay)
-            ->sum('tong_tien');
+        $doanhThuHomNay = (float) (clone $baseQuery)->whereDate('created_at', $homNay)->sum('tong_tien');
+        $veBanHomNay = (clone $baseQuery)->whereDate('created_at', $homNay)->count();
 
-        $veBanHomNay = (clone $baseQuery)
-            ->whereDate('created_at', $homNay)
-            ->count();
+        $doanhThuHomQua = (float) (clone $baseQuery)->whereDate('created_at', $homQua)->sum('tong_tien');
+        $veBanHomQua = (clone $baseQuery)->whereDate('created_at', $homQua)->count();
 
-        $doanhThuThangNay = (float) (clone $baseQuery)
-            ->where('created_at', '>=', $dauThang)
-            ->sum('tong_tien');
+        $doanhThuThangNay = (float) (clone $baseQuery)->where('created_at', '>=', $dauThang)->sum('tong_tien');
+        $veThangNay = (clone $baseQuery)->where('created_at', '>=', $dauThang)->count();
 
         $tongKhachHang = DB::table('nguoi_dung')->where('vai_tro', 'khach_hang')->count();
         $tongPhim = DB::table('phim')->count();
+        $tongPhong = DB::table('phong_chieu')->count();
         $tongSuatHomNay = DB::table('suat_chieu')->where('ngay_chieu', $homNay)->count();
 
-        // Biểu đồ doanh thu 7 ngày gần nhất
-        $doanhThu7Ngay = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $ngay = now()->subDays($i)->format('Y-m-d');
+        // Tỷ trọng kênh bán (Online vs Tại quầy)
+        $theoKenh = DB::table('ve_ban')
+            ->leftJoin('nguoi_dung', 've_ban.nguoi_dung_id', '=', 'nguoi_dung.id')
+            ->where('ve_ban.trang_thai_thanh_toan', 'da_thanh_toan')
+            ->where('ve_ban.trang_thai_ve', '!=', 'da_huy')
+            ->select('ve_ban.tong_tien', 'nguoi_dung.vai_tro')
+            ->get();
+
+        $onlineVe = 0;
+        $onlineTien = 0;
+        $taiQuayVe = 0;
+        $taiQuayTien = 0;
+
+        foreach ($theoKenh as $row) {
+            if (in_array($row->vai_tro, ['nhan_vien', 'admin'], true)) {
+                $taiQuayVe++;
+                $taiQuayTien += (float) $row->tong_tien;
+            } else {
+                $onlineVe++;
+                $onlineTien += (float) $row->tong_tien;
+            }
+        }
+
+        // Phân bổ trạng thái vé (tính cả vé quá giờ -> het_han)
+        $tatCaVe = DB::table('ve_ban')
+            ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+            ->where('ve_ban.trang_thai_thanh_toan', '!=', 'cho_thanh_toan')
+            ->select('ve_ban.trang_thai_ve', 'suat_chieu.ngay_chieu', 'suat_chieu.gio_ket_thuc')
+            ->get();
+
+        $trangThaiCount = [
+            'hop_le'     => 0,
+            'da_su_dung' => 0,
+            'het_han'    => 0,
+            'da_huy'     => 0,
+        ];
+
+        foreach ($tatCaVe as $v) {
+            if ($v->trang_thai_ve === 'da_huy') {
+                $trangThaiCount['da_huy']++;
+            } elseif ($v->trang_thai_ve === 'da_su_dung') {
+                $trangThaiCount['da_su_dung']++;
+            } elseif ($v->trang_thai_ve === 'hop_le') {
+                if (($v->ngay_chieu . ' ' . $v->gio_ket_thuc) < $bayGio) {
+                    $trangThaiCount['het_han']++;
+                } else {
+                    $trangThaiCount['hop_le']++;
+                }
+            }
+        }
+
+        // Biểu đồ doanh thu theo khoảng ngày (7 / 14 / 30 ngày)
+        $doanhThuTheoNgay = [];
+        for ($i = $days - 1; $i >= 0; $i--) {
+            $ngayObj = now()->subDays($i);
+            $ngay = $ngayObj->format('Y-m-d');
             $row = (clone $baseQuery)
                 ->whereDate('created_at', $ngay)
                 ->selectRaw('COUNT(*) as so_ve, COALESCE(SUM(tong_tien), 0) as doanh_thu')
                 ->first();
 
-            $doanhThu7Ngay[] = [
+            $doanhThuTheoNgay[] = [
                 'ngay'      => $ngay,
-                'nhan'      => now()->subDays($i)->format('d/m'),
+                'nhan'      => $ngayObj->format('d/m'),
                 'so_ve'     => (int) ($row->so_ve ?? 0),
                 'doanh_thu' => (float) ($row->doanh_thu ?? 0),
             ];
         }
 
-        // Top 5 phim có doanh thu cao nhất
+        // Top 5 phim doanh thu cao nhất
         $topPhim = DB::table('ve_ban')
             ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
             ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
@@ -730,9 +788,43 @@ class VeBanController extends Controller
             )
             ->orderByDesc('doanh_thu')
             ->limit(5)
-            ->get();
+            ->get()
+            ->map(function ($p) use ($tongDoanhThu) {
+                $p->ty_le_doanh_thu = $tongDoanhThu > 0 ? round(($p->doanh_thu / $tongDoanhThu) * 100, 1) : 0;
+                return $p;
+            });
 
-        // 8 giao dịch đặt vé thành công gần nhất
+        // Tỷ lệ lấp đầy các suất chiếu hôm nay
+        $suatChieuHomNay = DB::table('suat_chieu')
+            ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
+            ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
+            ->where('suat_chieu.ngay_chieu', $homNay)
+            ->orderBy('suat_chieu.gio_bat_dau')
+            ->select(
+                'suat_chieu.id',
+                'suat_chieu.gio_bat_dau',
+                'suat_chieu.gio_ket_thuc',
+                'suat_chieu.phong_chieu_id',
+                'phim.tieu_de',
+                'phong_chieu.ten_phong',
+                'phong_chieu.loai_phong'
+            )
+            ->get()
+            ->map(function ($s) {
+                $tongGhe = DB::table('ghe_ngoi')->where('phong_chieu_id', $s->phong_chieu_id)->count();
+                $daBan = DB::table('ve_ban')
+                    ->where('suat_chieu_id', $s->id)
+                    ->where('trang_thai_thanh_toan', 'da_thanh_toan')
+                    ->where('trang_thai_ve', '!=', 'da_huy')
+                    ->count();
+
+                $s->tong_ghe = $tongGhe;
+                $s->da_ban = $daBan;
+                $s->ty_le = $tongGhe > 0 ? round(($daBan / $tongGhe) * 100) : 0;
+                return $s;
+            });
+
+        // 10 giao dịch đặt vé gần nhất
         $giaoDichGanDay = DB::table('ve_ban')
             ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
             ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
@@ -741,7 +833,7 @@ class VeBanController extends Controller
             ->leftJoin('nguoi_dung', 've_ban.nguoi_dung_id', '=', 'nguoi_dung.id')
             ->where('ve_ban.trang_thai_thanh_toan', 'da_thanh_toan')
             ->orderByDesc('ve_ban.id')
-            ->limit(8)
+            ->limit(10)
             ->select(
                 've_ban.id',
                 've_ban.ma_ve',
@@ -767,18 +859,30 @@ class VeBanController extends Controller
             });
 
         return response()->json([
+            'days' => $days,
             'kpi' => [
                 'tong_doanh_thu'      => $tongDoanhThu,
                 'doanh_thu_thang_nay' => $doanhThuThangNay,
+                've_thang_nay'        => $veThangNay,
                 'doanh_thu_hom_nay'   => $doanhThuHomNay,
                 've_ban_hom_nay'      => $veBanHomNay,
+                'doanh_thu_hom_qua'   => $doanhThuHomQua,
+                've_ban_hom_qua'      => $veBanHomQua,
+                'gia_ve_trung_binh'   => $giaVeTrungBinh,
                 'tong_ve_da_ban'      => $tongVeDaBan,
                 'tong_khach_hang'     => $tongKhachHang,
                 'tong_phim'           => $tongPhim,
+                'tong_phong'          => $tongPhong,
                 'tong_suat_hom_nay'   => $tongSuatHomNay,
             ],
-            'doanh_thu_7_ngay'  => $doanhThu7Ngay,
+            'kenh_ban' => [
+                'online'   => ['so_ve' => $onlineVe, 'doanh_thu' => $onlineTien],
+                'tai_quay' => ['so_ve' => $taiQuayVe, 'doanh_thu' => $taiQuayTien],
+            ],
+            'trang_thai_ve'     => $trangThaiCount,
+            'doanh_thu_theo_ngay' => $doanhThuTheoNgay,
             'top_phim'          => $topPhim,
+            'suat_chieu_hom_nay' => $suatChieuHomNay,
             'giao_dich_gan_day' => $giaoDichGanDay,
         ], 200);
     }
