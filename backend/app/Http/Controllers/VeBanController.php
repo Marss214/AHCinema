@@ -573,4 +573,97 @@ class VeBanController extends Controller
             'data'    => $ve,
         ], 200);
     }
+    // 11. [Nhân viên] Thống kê & danh sách vé bán trong ngày
+    public function thongKeTrongNgay(Request $request)
+    {
+        $this->huyVeHetHan();
+        $ngay = $request->query('ngay', now()->format('Y-m-d'));
+        $bayGio = now()->format('Y-m-d H:i:s');
+
+        // Danh sách vé đã thanh toán được bán trong ngày (hoặc thuộc suất chiếu trong ngày)
+        $dsVe = DB::table('ve_ban')
+            ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+            ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
+            ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
+            ->join('ghe_ngoi', 've_ban.ghe_id', '=', 'ghe_ngoi.id')
+            ->leftJoin('nguoi_dung', 've_ban.nguoi_dung_id', '=', 'nguoi_dung.id')
+            ->whereDate('ve_ban.created_at', $ngay)
+            ->where('ve_ban.trang_thai_thanh_toan', 'da_thanh_toan')
+            ->orderByDesc('ve_ban.id')
+            ->select(
+                've_ban.id',
+                've_ban.ma_ve',
+                've_ban.tong_tien',
+                've_ban.trang_thai_ve',
+                've_ban.created_at',
+                'suat_chieu.ngay_chieu',
+                'suat_chieu.gio_bat_dau',
+                'suat_chieu.gio_ket_thuc',
+                'phim.tieu_de',
+                'phong_chieu.ten_phong',
+                'ghe_ngoi.hang_ghe',
+                'ghe_ngoi.so_ghe',
+                'ghe_ngoi.loai_ghe',
+                'nguoi_dung.ho_ten as ten_nguoi_dat',
+                'nguoi_dung.vai_tro as vai_tro_nguoi_dat'
+            )
+            ->get()
+            ->map(function ($ve) use ($bayGio) {
+                $ketThuc = $ve->ngay_chieu . ' ' . $ve->gio_ket_thuc;
+                if ($ve->trang_thai_ve === 'hop_le' && $ketThuc < $bayGio) {
+                    $ve->trang_thai_ve = 'het_han';
+                }
+                return $ve;
+            });
+
+        // Tỷ lệ lấp đầy các suất chiếu diễn ra trong ngày
+        $suatChieuTrongNgay = DB::table('suat_chieu')
+            ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
+            ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
+            ->where('suat_chieu.ngay_chieu', $ngay)
+            ->orderBy('suat_chieu.gio_bat_dau')
+            ->select(
+                'suat_chieu.id',
+                'suat_chieu.gio_bat_dau',
+                'suat_chieu.gio_ket_thuc',
+                'suat_chieu.phong_chieu_id',
+                'phim.tieu_de',
+                'phong_chieu.ten_phong'
+            )
+            ->get()
+            ->map(function ($s) {
+                $tongGhe = DB::table('ghe_ngoi')->where('phong_chieu_id', $s->phong_chieu_id)->count();
+                $daBan = DB::table('ve_ban')
+                    ->where('suat_chieu_id', $s->id)
+                    ->where('trang_thai_thanh_toan', 'da_thanh_toan')
+                    ->where('trang_thai_ve', '!=', 'da_huy')
+                    ->count();
+
+                $s->tong_ghe = $tongGhe;
+                $s->da_ban = $daBan;
+                $s->ty_le = $tongGhe > 0 ? round(($daBan / $tongGhe) * 100) : 0;
+                return $s;
+            });
+
+        $tongVe = $dsVe->count();
+        $tongDoanhThu = (float) $dsVe->sum('tong_tien');
+        $daSoat = $dsVe->where('trang_thai_ve', 'da_su_dung')->count();
+        $chuaSoat = $dsVe->where('trang_thai_ve', 'hop_le')->count();
+        $banTaiQuay = $dsVe->whereIn('vai_tro_nguoi_dat', ['nhan_vien', 'admin'])->count();
+        $banOnline = $tongVe - $banTaiQuay;
+
+        return response()->json([
+            'ngay' => $ngay,
+            'thong_ke' => [
+                'tong_ve'        => $tongVe,
+                'tong_doanh_thu' => $tongDoanhThu,
+                'da_soat'        => $daSoat,
+                'chua_soat'      => $chuaSoat,
+                'ban_tai_quay'   => $banTaiQuay,
+                'ban_online'     => $banOnline,
+            ],
+            'suat_chieu'   => $suatChieuTrongNgay,
+            'danh_sach_ve' => $dsVe,
+        ], 200);
+    }
 }
