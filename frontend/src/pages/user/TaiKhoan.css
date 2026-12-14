@@ -534,3 +534,13 @@
     width: 100%;
   }
 }
+.badge-expired {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.tk-btn-view-ticket:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

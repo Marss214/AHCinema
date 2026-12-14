@@ -286,6 +286,7 @@ class VeBanController extends Controller
     {
         $this->huyVeHetHan();
         $user = $request->attributes->get('auth_user');
+        $bayGio = now()->format('Y-m-d H:i:s');
 
         $dsVe = DB::table('ve_ban')
             ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
@@ -314,7 +315,17 @@ class VeBanController extends Controller
                 'ghe_ngoi.so_ghe',
                 'ghe_ngoi.loai_ghe'
             )
-            ->get();
+            ->get()
+            ->map(function ($ve) use ($bayGio) {
+                $thoiDiemKetThuc = $ve->ngay_chieu . ' ' . $ve->gio_ket_thuc;
+                $daQuaGio = $ve->trang_thai_ve === 'hop_le' && $thoiDiemKetThuc < $bayGio;
+
+                $ve->da_qua_gio = $daQuaGio;
+                if ($daQuaGio) {
+                    $ve->trang_thai_ve = 'het_han';
+                }
+                return $ve;
+            });
 
         return response()->json([
             'message' => 'Thành công!',
@@ -510,15 +521,21 @@ class VeBanController extends Controller
             )
             ->first();
 
-        if (!$ve) {
+       if (!$ve) {
             return response()->json([
                 'message' => "Không tìm thấy vé có mã {$maVeClean}.",
             ], 404);
         }
 
+        $thoiDiemKetThuc = $ve->ngay_chieu . ' ' . $ve->gio_ket_thuc;
+        if ($ve->trang_thai_ve === 'hop_le' && $thoiDiemKetThuc < now()->format('Y-m-d H:i:s')) {
+            $ve->trang_thai_ve = 'het_han';
+        }
+
         return response()->json([
             'data' => $ve,
         ], 200);
+       
     }
 
     // 10. [Nhân viên] Xác nhận soát vé (đổi hop_le -> da_su_dung)
@@ -534,6 +551,10 @@ class VeBanController extends Controller
 
         if ($ve->trang_thai_thanh_toan !== 'da_thanh_toan') {
             return response()->json(['message' => 'Vé chưa hoàn tất thanh toán, không thể vào rạp.'], 422);
+        }
+        $suat = DB::table('suat_chieu')->where('id', $ve->suat_chieu_id)->first();
+        if ($suat && ($suat->ngay_chieu . ' ' . $suat->gio_ket_thuc) < now()->format('Y-m-d H:i:s')) {
+            return response()->json(['message' => 'Suất chiếu của vé này đã kết thúc, vé đã hết hạn sử dụng.'], 422);
         }
 
         if ($ve->trang_thai_ve === 'da_su_dung') {

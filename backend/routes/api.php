@@ -45,6 +45,7 @@ Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
 });
 
 Route::middleware('role:nhan_vien,admin')->group(function () {
+    Route::get('nhan-vien/thong-ke-ngay', [VeBanController::class, 'thongKeTrongNgay']);
     Route::get('nhan-vien/lich-chieu-hom-nay', [VeBanController::class, 'lichChieuHomNay']);
     Route::get('nhan-vien/so-do-ghe/{suatChieuId}', [VeBanController::class, 'soDoGhe']);
     Route::get('nhan-vien/soat-ve/{maVe}', [VeBanController::class, 'traCuuVe']);

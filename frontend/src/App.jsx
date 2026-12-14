@@ -89,6 +89,7 @@ function App() {
             <Route index element={<LichChieuHomNay />} />
             <Route path="soat-ve" element={<SoatVe />} />
             <Route path="ban-ve" element={<BanVeTaiQuay />} />
+            <Route path="ve-hom-nay" element={<VeBanTrongNgay/>} />
           </Route>
         </Routes>
       </BrowserRouter>

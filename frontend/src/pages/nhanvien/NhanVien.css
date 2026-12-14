@@ -438,3 +438,81 @@
     position: static;
   }
 }
+
+/* KPI & Thống kê ngày */
+.nv-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.nv-kpi-card {
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nv-kpi-card span {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.nv-kpi-card strong {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.nv-kpi-card small {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.nv-progress-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nv-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.nv-progress-track {
+  height: 10px;
+  background-color: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.nv-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #f43f5e);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.nv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.nv-table th,
+.nv-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.nv-table th {
+  color: #94a3b8;
+  font-weight: 600;
+}
