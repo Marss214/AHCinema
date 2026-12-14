@@ -36,6 +36,9 @@ function NhanVienLayout() {
           <NavLink to="/nhan-vien/ban-ve" className={({ isActive }) => `nv-link ${isActive ? 'active' : ''}`}>
             Bán vé tại quầy
           </NavLink>
+          <NavLink to="/nhan-vien/ve-hom-nay" className={({ isActive }) => `nv-link ${isActive ? 'active' : ''}`}>
+            Vé bán trong ngày
+          </NavLink>
         </nav>
 
         <div className="nv-sidebar-footer">
