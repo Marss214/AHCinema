@@ -103,6 +103,11 @@ function Login() {
           <button type="submit" className="auth-btn-submit" disabled={submitting}>
             {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
+          <div style={{ textAlign: 'right', marginTop: 8 }}>
+           <Link to="/quen-mat-khau" style={{ color: '#38bdf8', fontSize: 13 }}>
+             Quên mật khẩu?
+           </Link>
+</div>
         </form>
 
         <div className="auth-footer">

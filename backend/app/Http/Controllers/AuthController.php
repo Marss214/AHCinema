@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\NguoiDung;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 class AuthController extends Controller
 {
@@ -171,6 +173,103 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Cập nhật thông tin thành công!',
             'user'    => $user->fresh(),
+        ], 200);
+    }
+    // Gửi mã OTP 6 số về email
+    public function guiMaQuenMatKhau(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email',
+        ], [
+            'email.required' => 'Vui lòng nhập email.',
+            'email.email'    => 'Email không đúng định dạng.',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $user = NguoiDung::where('email', $email)->first();
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'Không tìm thấy tài khoản nào ứng với email này.',
+            ], 404);
+        }
+
+        if (($user->trang_thai ?? 'hoat_dong') === 'bi_khoa') {
+            return response()->json([
+                'message' => 'Tài khoản này đang bị khóa, không thể đặt lại mật khẩu.',
+            ], 403);
+        }
+
+        $otp = (string) random_int(100000, 999999);
+
+        // Xóa mã cũ (nếu có) và lưu mã mới
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+        DB::table('password_reset_tokens')->insert([
+            'email'      => $email,
+            'token'      => Hash::make($otp),
+            'created_at' => now(),
+        ]);
+
+        try {
+            Mail::raw(
+                "Xin chào {$user->ho_ten},\n\nMã xác thực (OTP) đặt lại mật khẩu AHCinema của bạn là: {$otp}\nMã có hiệu lực trong 15 phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.",
+                function ($message) use ($email) {
+                    $message->to($email)->subject('[AHCinema] Mã xác thực đặt lại mật khẩu');
+                }
+            );
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Không gửi được email xác thực. Vui lòng kiểm tra cấu hình SMTP trên server.',
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'Đã gửi mã OTP 6 số tới email của bạn. Vui lòng kiểm tra hộp thư (kể cả mục Spam).',
+        ], 200);
+    }
+
+    // Xác thực OTP và cập nhật mật khẩu mới
+    public function datLaiMatKhau(Request $request)
+    {
+        $validated = $request->validate([
+            'email'            => 'required|email',
+            'otp'              => 'required|string|size:6',
+            'mat_khau_moi'     => 'required|string|min:6|confirmed',
+        ], [
+            'otp.size'               => 'Mã OTP phải gồm đúng 6 chữ số.',
+            'mat_khau_moi.min'       => 'Mật khẩu mới tối thiểu 6 ký tự.',
+            'mat_khau_moi.confirmed' => 'Mật khẩu xác nhận không khớp.',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+
+        if (!$record) {
+            return response()->json(['message' => 'Yêu cầu không tồn tại hoặc đã hết hạn.'], 400);
+        }
+
+        // Kiểm tra hạn 15 phút
+        if (now()->diffInMinutes($record->created_at) > 15) {
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+            return response()->json(['message' => 'Mã OTP đã hết hạn. Vui lòng gửi lại mã mới.'], 400);
+        }
+
+        if (!Hash::check($validated['otp'], $record->token)) {
+            return response()->json(['message' => 'Mã OTP không chính xác.'], 400);
+        }
+
+        $user = NguoiDung::where('email', $email)->first();
+        if (!$user) {
+            return response()->json(['message' => 'Không tìm thấy tài khoản.'], 404);
+        }
+
+        $user->mat_khau = Hash::make($validated['mat_khau_moi']);
+        $user->save();
+
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        return response()->json([
+            'message' => 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.',
         ], 200);
     }
 }
