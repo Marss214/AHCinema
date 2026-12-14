@@ -428,4 +428,128 @@ class VeBanController extends Controller
             'da_huy'        => $biHuy,
         ], 200);
     }
+    // 8. [Nhân viên] Lấy danh sách suất chiếu theo ngày (mặc định hôm nay) kèm số ghế đã bán
+    public function lichChieuHomNay(Request $request)
+    {
+        $this->huyVeHetHan();
+        $ngay = $request->query('ngay', now()->format('Y-m-d'));
+
+        $dsSuat = DB::table('suat_chieu')
+            ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
+            ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
+            ->where('suat_chieu.ngay_chieu', $ngay)
+            ->orderBy('suat_chieu.gio_bat_dau')
+            ->select(
+                'suat_chieu.id',
+                'suat_chieu.ngay_chieu',
+                'suat_chieu.gio_bat_dau',
+                'suat_chieu.gio_ket_thuc',
+                'suat_chieu.gia_ve',
+                'suat_chieu.phong_chieu_id',
+                'phim.tieu_de',
+                'phim.thoi_luong',
+                'phim.anh_poster',
+                'phong_chieu.ten_phong',
+                'phong_chieu.loai_phong'
+            )
+            ->get()
+            ->map(function ($suat) {
+                $tongGhe = DB::table('ghe_ngoi')
+                    ->where('phong_chieu_id', $suat->phong_chieu_id)
+                    ->count();
+
+                $gheDaBan = DB::table('ve_ban')
+                    ->where('suat_chieu_id', $suat->id)
+                    ->where('trang_thai_ve', '!=', 'da_huy')
+                    ->count();
+
+                $suat->tong_ghe = $tongGhe;
+                $suat->ghe_da_ban = $gheDaBan;
+                $suat->ghe_trong = max(0, $tongGhe - $gheDaBan);
+                return $suat;
+            });
+
+        return response()->json([
+            'ngay' => $ngay,
+            'data' => $dsSuat,
+        ], 200);
+    }
+
+    // 9. [Nhân viên] Tra cứu thông tin vé theo mã vé (nhập tay hoặc quét QR)
+    public function traCuuVe($maVe)
+    {
+        $this->huyVeHetHan();
+        $maVeClean = strtoupper(trim($maVe));
+
+        $ve = DB::table('ve_ban')
+            ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+            ->join('phim', 'suat_chieu.phim_id', '=', 'phim.id')
+            ->join('phong_chieu', 'suat_chieu.phong_chieu_id', '=', 'phong_chieu.id')
+            ->join('ghe_ngoi', 've_ban.ghe_id', '=', 'ghe_ngoi.id')
+            ->leftJoin('nguoi_dung', 've_ban.nguoi_dung_id', '=', 'nguoi_dung.id')
+            ->where('ve_ban.ma_ve', $maVeClean)
+            ->select(
+                've_ban.id',
+                've_ban.ma_ve',
+                've_ban.tong_tien',
+                've_ban.trang_thai_thanh_toan',
+                've_ban.trang_thai_ve',
+                've_ban.created_at',
+                'suat_chieu.ngay_chieu',
+                'suat_chieu.gio_bat_dau',
+                'suat_chieu.gio_ket_thuc',
+                'phim.tieu_de',
+                'phim.anh_poster',
+                'phong_chieu.ten_phong',
+                'phong_chieu.loai_phong',
+                'ghe_ngoi.hang_ghe',
+                'ghe_ngoi.so_ghe',
+                'ghe_ngoi.loai_ghe',
+                'nguoi_dung.ho_ten as ten_khach',
+                'nguoi_dung.email as email_khach'
+            )
+            ->first();
+
+        if (!$ve) {
+            return response()->json([
+                'message' => "Không tìm thấy vé có mã {$maVeClean}.",
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => $ve,
+        ], 200);
+    }
+
+    // 10. [Nhân viên] Xác nhận soát vé (đổi hop_le -> da_su_dung)
+    public function xacNhanSoatVe($maVe)
+    {
+        $this->huyVeHetHan();
+        $maVeClean = strtoupper(trim($maVe));
+
+        $ve = VeBan::where('ma_ve', $maVeClean)->first();
+        if (!$ve) {
+            return response()->json(['message' => 'Không tìm thấy mã vé này.'], 404);
+        }
+
+        if ($ve->trang_thai_thanh_toan !== 'da_thanh_toan') {
+            return response()->json(['message' => 'Vé chưa hoàn tất thanh toán, không thể vào rạp.'], 422);
+        }
+
+        if ($ve->trang_thai_ve === 'da_su_dung') {
+            return response()->json(['message' => 'Vé này đã được soát trước đó!'], 422);
+        }
+
+        if ($ve->trang_thai_ve !== 'hop_le') {
+            return response()->json(['message' => 'Vé không hợp lệ hoặc đã bị hủy.'], 422);
+        }
+
+        $ve->trang_thai_ve = 'da_su_dung';
+        $ve->save();
+
+        return response()->json([
+            'message' => "Soát vé {$maVeClean} thành công! Cho phép khách vào phòng chiếu.",
+            'data'    => $ve,
+        ], 200);
+    }
 }
