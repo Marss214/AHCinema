@@ -1,0 +1,440 @@
+.nv-page {
+  color: #f8fafc;
+}
+
+.nv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.nv-title {
+  margin: 0 0 6px 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.nv-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.nv-date-input,
+.nv-select,
+.nv-input {
+  background-color: #111827;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  outline: none;
+}
+
+.nv-date-input:focus,
+.nv-select:focus,
+.nv-input:focus {
+  border-color: #f43f5e;
+}
+
+/* Grid lịch chiếu hôm nay */
+.nv-showtime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+}
+
+.nv-showtime-card {
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nv-showtime-top {
+  display: flex;
+  gap: 14px;
+}
+
+.nv-poster {
+  width: 66px;
+  height: 94px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.nv-showtime-info h3 {
+  margin: 0 0 6px 0;
+  font-size: 16px;
+  color: #f8fafc;
+}
+
+.nv-meta {
+  font-size: 13px;
+  color: #94a3b8;
+  margin: 3px 0;
+}
+
+.nv-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.nv-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.nv-badge-blue {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.nv-badge-green {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+.nv-badge-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.nv-badge-red {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fb7185;
+}
+
+.nv-badge-gray {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+.nv-showtime-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid #1e293b;
+}
+
+.nv-seat-stat {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.nv-btn-primary {
+  background-color: #f43f5e;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.nv-btn-primary:hover:not(:disabled) {
+  background-color: #e11d48;
+}
+
+.nv-btn-primary:disabled {
+  background-color: #334155;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.nv-btn-success {
+  background-color: #10b981;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nv-btn-success:hover:not(:disabled) {
+  background-color: #059669;
+}
+
+.nv-btn-outline {
+  background: transparent;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Soát vé */
+.nv-card {
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.nv-search-form {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nv-search-form .nv-input {
+  flex: 1;
+  min-width: 240px;
+  font-family: monospace;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.nv-alert {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+
+.nv-alert-error {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+.nv-alert-success {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+.nv-ticket-detail {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.nv-ticket-info {
+  flex: 1;
+  min-width: 260px;
+}
+
+.nv-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.nv-info-box {
+  background-color: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.nv-info-box span {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.nv-info-box strong {
+  font-size: 15px;
+  color: #f8fafc;
+}
+
+/* Bán vé tại quầy */
+.nv-pos-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.nv-pos-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.nv-pos-right {
+  width: 340px;
+  flex-shrink: 0;
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 20px;
+  position: sticky;
+  top: 24px;
+}
+
+.nv-screen {
+  text-align: center;
+  padding: 8px;
+  margin-bottom: 20px;
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.25), transparent);
+  border-top: 3px solid #f43f5e;
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: #cbd5e1;
+}
+
+.nv-seat-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.nv-seat-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+
+.nv-row-label {
+  width: 24px;
+  text-align: center;
+  font-weight: 700;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.nv-seat {
+  width: 36px;
+  height: 34px;
+  border-radius: 7px;
+  border: 1px solid #334155;
+  background-color: #1e293b;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.nv-seat.is-vip {
+  border-color: #f59e0b;
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+}
+
+.nv-seat.is-selected {
+  background-color: #f43f5e;
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+.nv-seat.is-booked {
+  background-color: #0f172a;
+  border-color: #1e293b;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.nv-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 18px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.nv-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nv-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+  border: 1px solid #334155;
+  background: #1e293b;
+}
+
+.nv-dot.vip {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.25);
+}
+
+.nv-dot.selected {
+  border-color: #f43f5e;
+  background: #f43f5e;
+}
+
+.nv-dot.booked {
+  border-color: #1e293b;
+  background: #0f172a;
+}
+
+.nv-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #94a3b8;
+  margin-bottom: 10px;
+}
+
+.nv-summary-row strong {
+  color: #f8fafc;
+}
+
+.nv-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  margin: 14px 0;
+  border-top: 1px solid #1e293b;
+}
+
+.nv-total strong {
+  font-size: 22px;
+  color: #f43f5e;
+}
+
+.nv-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #94a3b8;
+  background-color: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+}
+
+@media (max-width: 960px) {
+  .nv-pos-layout {
+    flex-direction: column;
+  }
+  .nv-pos-right {
+    width: 100%;
+    position: static;
+  }
+}

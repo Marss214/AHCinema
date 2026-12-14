@@ -43,3 +43,10 @@ Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
     Route::post('ve_ban/huy-thanh-toan', [VeBanController::class, 'huyThanhToan']);
     Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
 });
+
+Route::middleware('role:nhan_vien,admin')->group(function () {
+    Route::get('nhan-vien/lich-chieu-hom-nay', [VeBanController::class, 'lichChieuHomNay']);
+    Route::get('nhan-vien/so-do-ghe/{suatChieuId}', [VeBanController::class, 'soDoGhe']);
+    Route::get('nhan-vien/soat-ve/{maVe}', [VeBanController::class, 'traCuuVe']);
+    Route::post('nhan-vien/soat-ve/{maVe}/xac-nhan', [VeBanController::class, 'xacNhanSoatVe']);
+});

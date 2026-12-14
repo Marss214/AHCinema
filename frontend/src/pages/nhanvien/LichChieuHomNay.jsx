@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react'
-import '../admin/QuanLySuatChieu.css'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
+import './NhanVien.css'
 
 const API_URL = import.meta.env.VITE_API_URL || 'https://ahcinema.click/public/api'
 
-const getTodayString = () => {
+const getTodayStr = () => {
   const now = new Date()
   const y = now.getFullYear()
   const m = String(now.getMonth() + 1).padStart(2, '0')
@@ -11,98 +13,121 @@ const getTodayString = () => {
   return `${y}-${m}-${d}`
 }
 
+const getShowtimeStatus = (ngay, gioBatDau, gioKetThuc) => {
+  const now = new Date()
+  const start = new Date(`${ngay}T${gioBatDau}`)
+  const end = new Date(`${ngay}T${gioKetThuc}`)
+  if (now > end) return { label: 'Đã kết thúc', cls: 'nv-badge-gray', ended: true }
+  if (now >= start && now <= end) return { label: 'Đang chiếu', cls: 'nv-badge-amber', ended: false }
+  return { label: 'Sắp chiếu', cls: 'nv-badge-green', ended: false }
+}
+
 function LichChieuHomNay() {
-  const [ngay, setNgay] = useState(getTodayString())
+  const { token } = useAuth()
+  const navigate = useNavigate()
+
+  const [ngay, setNgay] = useState(getTodayStr())
   const [dsSuat, setDsSuat] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    const fetchSuat = async () => {
+    const fetchData = async () => {
       setLoading(true)
+      setError('')
       try {
-        const res = await fetch(`${API_URL}/suat_chieu?ngay_chieu=${ngay}`)
+        const res = await fetch(`${API_URL}/nhan-vien/lich-chieu-hom-nay?ngay=${ngay}`, {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+        })
         const data = await res.json().catch(() => ({}))
-        setDsSuat(Array.isArray(data) ? data : data.data || [])
-      } catch (err) {
-        console.error('Lỗi tải lịch chiếu:', err)
+        if (!res.ok) {
+          setError(data.message || 'Không tải được lịch chiếu.')
+          return
+        }
+        setDsSuat(data.data || [])
+      } catch {
+        setError('Lỗi kết nối tới máy chủ.')
       } finally {
         setLoading(false)
       }
     }
-    fetchSuat()
-  }, [ngay])
+
+    if (token) fetchData()
+  }, [ngay, token])
 
   return (
-    <div className="qlsc-container">
-      <div className="qlsc-header">
+    <div className="nv-page">
+      <div className="nv-header">
         <div>
-          <h1 className="qlsc-title">Lịch chiếu tại rạp</h1>
-          <p className="qlsc-subtitle">Theo dõi phòng chiếu và khung giờ để hỗ trợ khách vào rạp</p>
+          <h1 className="nv-title">Lịch chiếu trong ngày</h1>
+          <p className="nv-subtitle">Theo dõi tình trạng phòng chiếu và chuyển nhanh sang bán vé tại quầy</p>
         </div>
+
         <input
           type="date"
-          className="qlsc-filter"
+          className="nv-date-input"
           value={ngay}
-          onClick={(e) => e.target.showPicker?.()}
           onChange={(e) => setNgay(e.target.value)}
         />
       </div>
 
-      <div className="qlsc-table-wrap">
-        <table className="qlsc-table">
-          <thead>
-            <tr>
-              <th>Phim</th>
-              <th>Phòng chiếu</th>
-              <th>Khung giờ</th>
-              <th>Giá vé cơ bản</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan="4" className="qlsc-empty">Đang tải lịch chiếu...</td>
-              </tr>
-            ) : dsSuat.length === 0 ? (
-              <tr>
-                <td colSpan="4" className="qlsc-empty">Không có suất chiếu nào trong ngày này.</td>
-              </tr>
-            ) : (
-              dsSuat.map((suat) => (
-                <tr key={suat.id}>
-                  <td>
-                    <div className="qlsc-movie-cell">
-                      <img
-                        src={suat.phim?.anh_poster || '/images/godzilla.jpg'}
-                        alt={suat.phim?.tieu_de || 'Phim'}
-                        className="qlsc-poster-thumb"
-                      />
-                      <div>
-                        <div className="qlsc-movie-name">{suat.phim?.tieu_de}</div>
-                        <div className="qlsc-movie-meta">{suat.phim?.thoi_luong} phút</div>
-                      </div>
+      {error && <div className="nv-alert nv-alert-error">{error}</div>}
+
+      {loading ? (
+        <div className="nv-empty">Đang tải lịch chiếu...</div>
+      ) : dsSuat.length === 0 ? (
+        <div className="nv-empty">Không có suất chiếu nào trong ngày {ngay}.</div>
+      ) : (
+        <div className="nv-showtime-grid">
+          {dsSuat.map((suat) => {
+            const st = getShowtimeStatus(suat.ngay_chieu, suat.gio_bat_dau, suat.gio_ket_thuc)
+            return (
+              <div key={suat.id} className="nv-showtime-card">
+                <div className="nv-showtime-top">
+                  <img
+                    src={suat.anh_poster || '/images/godzilla.jpg'}
+                    alt={suat.tieu_de}
+                    className="nv-poster"
+                  />
+                  <div className="nv-showtime-info">
+                    <h3>{suat.tieu_de}</h3>
+                    <p className="nv-meta">
+                      Giờ chiếu: <strong>{(suat.gio_bat_dau || '').slice(0, 5)} – {(suat.gio_ket_thuc || '').slice(0, 5)}</strong>
+                    </p>
+                    <p className="nv-meta">
+                      Phòng: <strong>{suat.ten_phong}</strong> ({suat.loai_phong})
+                    </p>
+                    <p className="nv-meta">
+                      Giá cơ bản: <strong>{Number(suat.gia_ve).toLocaleString('vi-VN')} đ</strong>
+                    </p>
+                    <div className="nv-badges">
+                      <span className={`nv-badge ${st.cls}`}>{st.label}</span>
+                      <span className="nv-badge nv-badge-blue">
+                        Còn {suat.ghe_trong}/{suat.tong_ghe} ghế
+                      </span>
                     </div>
-                  </td>
-                  <td>
-                    <div className="qlsc-room-cell">
-                      <span>{suat.phong_chieu?.ten_phong}</span>
-                      <span className="qlsc-room-badge">{suat.phong_chieu?.loai_phong}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="qlsc-time-pill">
-                      {(suat.gio_bat_dau || '').slice(0, 5)} – {(suat.gio_ket_thuc || '').slice(0, 5)}
-                    </span>
-                  </td>
-                  <td className="qlsc-price">
-                    {Number(suat.gia_ve || 0).toLocaleString('vi-VN')} đ
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                  </div>
+                </div>
+
+                <div className="nv-showtime-footer">
+                  <span className="nv-seat-stat">Đã bán: <strong>{suat.ghe_da_ban}</strong> vé</span>
+                  <button
+                    type="button"
+                    className="nv-btn-primary"
+                    disabled={st.ended || suat.ghe_trong === 0}
+                    onClick={() => navigate(`/nhan-vien/ban-ve?suatChieuId=${suat.id}&ngay=${ngay}`)}
+                  >
+                    {st.ended ? 'Đã chiếu xong' : suat.ghe_trong === 0 ? 'Hết ghế' : 'Bán vé suất này'}
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }
