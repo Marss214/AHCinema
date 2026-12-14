@@ -24,8 +24,9 @@ const VAI_TRO_LABEL = {
 }
 
 const TRANG_THAI_VE_MAP = {
-  hop_le: { label: 'Hợp lệ • Chưa sử dụng', className: 'badge-valid' },
+ hop_le: { label: 'Hợp lệ • Chưa sử dụng', className: 'badge-valid' },
   da_su_dung: { label: 'Đã check-in', className: 'badge-used' },
+  het_han: { label: 'Hết hạn • Qua suất chiếu', className: 'badge-expired' },
   da_huy: { label: 'Đã hủy', className: 'badge-cancelled' },
 }
 
@@ -208,6 +209,13 @@ function TaiKhoan() {
               >
                 Đã sử dụng
               </button>
+              <button
+                type="button"
+                className={`tk-filter-btn ${filterStatus === 'het_han' ? 'active' : ''}`}
+                onClick={() => setFilterStatus('het_han')}
+              >
+                Hết hạn
+              </button>
             </div>
           </div>
 
@@ -265,9 +273,12 @@ function TaiKhoan() {
                       <button
                         type="button"
                         className="tk-btn-view-ticket"
+                        disabled={ve.trang_thai_ve === 'da_huy' || ve.trang_thai_ve === 'het_han'}
                         onClick={() => setSelectedTicket(ve)}
                       >
-                        Xem mã vé
+                        {ve.trang_thai_ve === 'da_huy' || ve.trang_thai_ve === 'het_han'
+                          ? 'Không khả dụng'
+                          : 'Xem mã vé'}
                       </button>
                     </div>
                   </div>
