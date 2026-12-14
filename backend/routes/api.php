@@ -7,6 +7,7 @@ use App\Http\Controllers\SuatChieuController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NhanVienController;
 use App\Http\Controllers\VeBanController;
+use App\Http\Controllers\DanhGiaController;
 // Quản lý phim
 Route::apiResource('phim', PhimController::class);
 
