@@ -51,3 +51,7 @@ Route::middleware('role:nhan_vien,admin')->group(function () {
     Route::get('nhan-vien/soat-ve/{maVe}', [VeBanController::class, 'traCuuVe']);
     Route::post('nhan-vien/soat-ve/{maVe}/xac-nhan', [VeBanController::class, 'xacNhanSoatVe']);
 });
+
+Route::middleware('role:admin')->group(function () {
+    Route::get('admin/dashboard', [VeBanController::class, 'thongKeDashboard']);
+});

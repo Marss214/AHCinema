@@ -1,0 +1,261 @@
+.ad-dash {
+  color: #f8fafc;
+}
+
+.ad-dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.ad-dash-title {
+  margin: 0 0 6px 0;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.ad-dash-sub {
+  margin: 0;
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.ad-dash-refresh {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ad-dash-refresh:hover {
+  border-color: #f43f5e;
+  color: #ffffff;
+}
+
+/* 4 thẻ KPI */
+.ad-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.ad-kpi-card {
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ad-kpi-label {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.ad-kpi-value {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ad-kpi-note {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Khối 2 cột: Biểu đồ + Top phim */
+.ad-main-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.ad-panel {
+  background: #111827;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.ad-panel-title {
+  margin: 0 0 18px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+/* Biểu đồ cột CSS 7 ngày */
+.ad-chart-wrap {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  align-items: end;
+  height: 230px;
+  padding-top: 24px;
+}
+
+.ad-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ad-bar-amount {
+  font-size: 11px;
+  color: #cbd5e1;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ad-bar-track {
+  width: 100%;
+  max-width: 44px;
+  height: 155px;
+  background: #0f172a;
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+}
+
+.ad-bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #f43f5e, #fb7185);
+  border-radius: 6px 6px 0 0;
+  min-height: 4px;
+  transition: height 0.35s ease;
+}
+
+.ad-bar-label {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Top 5 phim */
+.ad-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ad-top-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ad-top-poster {
+  width: 42px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.ad-top-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ad-top-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.ad-top-name {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ad-top-rev {
+  color: #34d399;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ad-top-bar {
+  height: 7px;
+  background: #1e293b;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ad-top-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  border-radius: 999px;
+}
+
+/* Bảng giao dịch gần đây */
+.ad-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ad-table th,
+.ad-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.ad-table th {
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.ad-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.ad-badge-green {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+.ad-badge-blue {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+.ad-badge-amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+}
+
+.ad-badge-red {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fb7185;
+}
+
+@media (max-width: 1024px) {
+  .ad-main-grid {
+    grid-template-columns: 1fr;
+  }
+}
