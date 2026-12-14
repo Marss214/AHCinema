@@ -1,8 +1,8 @@
-.ad-dash {
+.dash-dash {
   color: #f8fafc;
 }
 
-.ad-dash-header {
+.dash-dash-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -11,26 +11,26 @@
   margin-bottom: 22px;
 }
 
-.ad-dash-title {
+.dash-dash-title {
   margin: 0 0 6px 0;
   font-size: 26px;
   font-weight: 800;
 }
 
-.ad-dash-sub {
+.dash-dash-sub {
   margin: 0;
   font-size: 14px;
   color: #94a3b8;
 }
 
-.ad-dash-actions {
+.dash-dash-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.ad-range-group {
+.dash-range-group {
   display: inline-flex;
   background: #111827;
   border: 1px solid #1e293b;
@@ -38,7 +38,7 @@
   padding: 3px;
 }
 
-.ad-range-btn {
+.dash-range-btn {
   background: transparent;
   color: #94a3b8;
   border: none;
@@ -49,12 +49,12 @@
   cursor: pointer;
 }
 
-.ad-range-btn.active {
+.dash-range-btn.active {
   background: #f43f5e;
   color: #ffffff;
 }
 
-.ad-dash-refresh {
+.dash-dash-refresh {
   background: #1e293b;
   color: #e2e8f0;
   border: 1px solid #334155;
@@ -65,20 +65,20 @@
   cursor: pointer;
 }
 
-.ad-dash-refresh:hover {
+.dash-dash-refresh:hover {
   border-color: #f43f5e;
   color: #ffffff;
 }
 
 /* 4 thẻ KPI */
-.ad-kpi-grid {
+.dash-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
 
-.ad-kpi-card {
+.dash-kpi-card {
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 14px;
@@ -88,69 +88,69 @@
   gap: 6px;
 }
 
-.ad-kpi-top {
+.dash-kpi-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
 
-.ad-kpi-label {
+.dash-kpi-label {
   font-size: 13px;
   color: #94a3b8;
 }
 
-.ad-kpi-delta {
+.dash-kpi-delta {
   font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
 }
 
-.ad-kpi-delta.up {
+.dash-kpi-delta.up {
   background: rgba(16, 185, 129, 0.16);
   color: #34d399;
 }
 
-.ad-kpi-delta.down {
+.dash-kpi-delta.down {
   background: rgba(244, 63, 94, 0.16);
   color: #fb7185;
 }
 
-.ad-kpi-value {
+.dash-kpi-value {
   font-size: 26px;
   font-weight: 800;
   line-height: 1.2;
 }
 
-.ad-kpi-note {
+.dash-kpi-note {
   font-size: 12px;
   color: #64748b;
 }
 
 /* Lưới 2 cột */
-.ad-main-grid {
+.dash-main-grid {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 20px;
   margin-bottom: 20px;
 }
 
-.ad-two-col {
+.dash-two-col {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
   margin-bottom: 20px;
 }
 
-.ad-panel {
+.dash-panel {
   background: #111827;
   border: 1px solid #1e293b;
   border-radius: 16px;
   padding: 20px;
 }
 
-.ad-panel-head {
+.dash-panel-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -159,25 +159,25 @@
   flex-wrap: wrap;
 }
 
-.ad-panel-title {
+.dash-panel-title {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
   color: #f8fafc;
 }
 
-.ad-panel-meta {
+.dash-panel-meta {
   font-size: 12px;
   color: #94a3b8;
 }
 
 /* Biểu đồ cột CSS */
-.ad-chart-scroll {
+.dash-chart-scroll {
   overflow-x: auto;
   padding-bottom: 6px;
 }
 
-.ad-chart-wrap {
+.dash-chart-wrap {
   display: flex;
   align-items: flex-end;
   gap: 10px;
@@ -187,7 +187,7 @@
   min-width: 100%;
 }
 
-.ad-bar-col {
+.dash-bar-col {
   flex: 1;
   min-width: 34px;
   display: flex;
@@ -198,14 +198,14 @@
   gap: 6px;
 }
 
-.ad-bar-amount {
+.dash-bar-amount {
   font-size: 10px;
   color: #cbd5e1;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.ad-bar-track {
+.dash-bar-track {
   width: 100%;
   max-width: 38px;
   height: 145px;
@@ -217,25 +217,25 @@
   border: 1px solid #1e293b;
 }
 
-.ad-bar-fill {
+.dash-bar-fill {
   width: 100%;
   background: linear-gradient(180deg, #f43f5e, #fb7185);
   border-radius: 5px 5px 0 0;
   transition: height 0.35s ease;
 }
 
-.ad-bar-label {
+.dash-bar-label {
   font-size: 11px;
   color: #94a3b8;
   padding-bottom: 6px;
 }
 
 /* Kênh bán & Trạng thái vé */
-.ad-split-block {
+.dash-split-block {
   margin-bottom: 18px;
 }
 
-.ad-split-bar {
+.dash-split-bar {
   display: flex;
   height: 12px;
   border-radius: 999px;
@@ -244,15 +244,15 @@
   margin: 10px 0;
 }
 
-.ad-split-online {
+.dash-split-online {
   background: #38bdf8;
 }
 
-.ad-split-pos {
+.dash-split-pos {
   background: #f59e0b;
 }
 
-.ad-split-legend {
+.dash-split-legend {
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -261,45 +261,45 @@
   flex-wrap: wrap;
 }
 
-.ad-status-grid {
+.dash-status-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 10px;
 }
 
-.ad-status-box {
+.dash-status-box {
   background: #0f172a;
   border: 1px solid #1e293b;
   border-radius: 10px;
   padding: 12px;
 }
 
-.ad-status-box span {
+.dash-status-box span {
   display: block;
   font-size: 12px;
   color: #94a3b8;
   margin-bottom: 4px;
 }
 
-.ad-status-box strong {
+.dash-status-box strong {
   font-size: 20px;
   font-weight: 800;
 }
 
 /* Top 5 phim & Suất chiếu hôm nay */
-.ad-top-list {
+.dash-top-list {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-.ad-top-item {
+.dash-top-item {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.ad-top-poster {
+.dash-top-poster {
   width: 42px;
   height: 58px;
   object-fit: cover;
@@ -307,12 +307,12 @@
   flex-shrink: 0;
 }
 
-.ad-top-info {
+.dash-top-info {
   flex: 1;
   min-width: 0;
 }
 
-.ad-top-head {
+.dash-top-head {
   display: flex;
   justify-content: space-between;
   gap: 8px;
@@ -320,56 +320,56 @@
   margin-bottom: 6px;
 }
 
-.ad-top-name {
+.dash-top-name {
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.ad-top-rev {
+.dash-top-rev {
   color: #34d399;
   font-weight: 700;
   white-space: nowrap;
 }
 
-.ad-top-bar {
+.dash-top-bar {
   height: 7px;
   background: #1e293b;
   border-radius: 999px;
   overflow: hidden;
 }
 
-.ad-top-fill {
+.dash-top-fill {
   height: 100%;
   background: linear-gradient(90deg, #38bdf8, #818cf8);
   border-radius: 999px;
 }
 
-.ad-top-fill.pink {
+.dash-top-fill.pink {
   background: linear-gradient(90deg, #f59e0b, #f43f5e);
 }
 
 /* Bảng giao dịch */
-.ad-table {
+.dash-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
 }
 
-.ad-table th,
-.ad-table td {
+.dash-table th,
+.dash-table td {
   text-align: left;
   padding: 12px 10px;
   border-bottom: 1px solid #1e293b;
 }
 
-.ad-table th {
+.dash-table th {
   color: #94a3b8;
   font-weight: 600;
 }
 
-.ad-badge {
+.dash-badge {
   font-size: 12px;
   font-weight: 600;
   padding: 3px 10px;
@@ -377,40 +377,40 @@
   display: inline-block;
 }
 
-.ad-badge-green {
+.dash-badge-green {
   background: rgba(16, 185, 129, 0.16);
   color: #34d399;
 }
 
-.ad-badge-blue {
+.dash-badge-blue {
   background: rgba(56, 189, 248, 0.16);
   color: #38bdf8;
 }
 
-.ad-badge-amber {
+.dash-badge-amber {
   background: rgba(245, 158, 11, 0.16);
   color: #fbbf24;
 }
 
-.ad-badge-red {
+.dash-badge-red {
   background: rgba(244, 63, 94, 0.16);
   color: #fb7185;
 }
 
-.ad-link-btn {
+.dash-link-btn {
   color: #38bdf8;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.ad-link-btn:hover {
+.dash-link-btn:hover {
   text-decoration: underline;
 }
 
 @media (max-width: 1024px) {
-  .ad-main-grid,
-  .ad-two-col {
+  .dash-main-grid,
+  .dash-two-col {
     grid-template-columns: 1fr;
   }
 }
