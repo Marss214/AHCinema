@@ -18,6 +18,8 @@ function AdminLayout() {
     { path: '/admin/suat-chieu', label: 'Quản lý suất chiếu' },
     { path: '/admin/don-hang', label: 'Quản lý vé & đơn hàng' },
     { path: '/admin/nhan-vien', label: 'Quản lý nhân viên' },
+    { path: '/admin/danh-gia', label: 'Quản lý đánh giá' },
+    { path: '/admin/khach-hang', label: 'Quản lý khách hàng' },
   ]
 
   return (

@@ -160,4 +160,56 @@ class DanhGiaController extends Controller
             'trang_thai' => $moi,
         ], 200);
     }
+    // 4. [Admin] Danh sách toàn bộ đánh giá (lọc theo từ khóa, trạng thái)
+    public function danhSachAdmin(Request $request)
+    {
+        $keyword = trim((string) $request->query('keyword', ''));
+        $trangThai = (string) $request->query('trang_thai', 'all');
+
+        $query = DB::table('danh_gia_phim')
+            ->join('phim', 'danh_gia_phim.phim_id', '=', 'phim.id')
+            ->join('nguoi_dung', 'danh_gia_phim.nguoi_dung_id', '=', 'nguoi_dung.id')
+            ->orderByDesc('danh_gia_phim.updated_at')
+            ->select(
+                'danh_gia_phim.id',
+                'danh_gia_phim.diem_so',
+                'danh_gia_phim.noi_dung',
+                'danh_gia_phim.da_mua_ve',
+                'danh_gia_phim.trang_thai',
+                'danh_gia_phim.ip_address',
+                'danh_gia_phim.created_at',
+                'danh_gia_phim.updated_at',
+                'phim.tieu_de as ten_phim',
+                'nguoi_dung.id as nguoi_dung_id',
+                'nguoi_dung.ho_ten',
+                'nguoi_dung.email'
+            );
+
+        if ($keyword !== '') {
+            $like = '%' . $keyword . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('phim.tieu_de', 'like', $like)
+                    ->orWhere('nguoi_dung.ho_ten', 'like', $like)
+                    ->orWhere('nguoi_dung.email', 'like', $like)
+                    ->orWhere('danh_gia_phim.noi_dung', 'like', $like)
+                    ->orWhere('danh_gia_phim.ip_address', 'like', $like);
+            });
+        }
+
+        if (in_array($trangThai, ['hien_thi', 'bi_an'], true)) {
+            $query->where('danh_gia_phim.trang_thai', $trangThai);
+        }
+
+        return response()->json(['data' => $query->get()], 200);
+    }
+
+    // 5. [Admin] Xóa hẳn đánh giá spam
+    public function xoaDanhGia($id)
+    {
+        $deleted = DB::table('danh_gia_phim')->where('id', $id)->delete();
+        if (!$deleted) {
+            return response()->json(['message' => 'Không tìm thấy đánh giá.'], 404);
+        }
+        return response()->json(['message' => 'Đã xóa đánh giá vĩnh viễn.'], 200);
+    }
 }

@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NhanVienController;
 use App\Http\Controllers\VeBanController;
 use App\Http\Controllers\DanhGiaController;
+use App\Http\Controllers\KhachHangController;
 // Quản lý phim
 Route::apiResource('phim', PhimController::class);
 
@@ -59,5 +60,9 @@ Route::middleware('role:admin')->group(function () {
     Route::get('admin/ve-ban', [VeBanController::class, 'danhSachVeAdmin']);
     Route::post('admin/ve-ban/{id}/huy', [VeBanController::class, 'huyVeAdmin']);
     Route::post('admin/danh-gia/{id}/trang-thai', [DanhGiaController::class, 'doiTrangThai']);
+    Route::get('admin/danh-gia', [DanhGiaController::class, 'danhSachAdmin']);
+    Route::delete('admin/danh-gia/{id}', [DanhGiaController::class, 'xoaDanhGia']);
+    Route::get('admin/khach-hang', [KhachHangController::class, 'index']);
+    Route::post('admin/khach-hang/{id}/trang-thai', [KhachHangController::class, 'doiTrangThai']);
 });
 Route::get('phim/{phimId}/danh-gia', [DanhGiaController::class, 'danhSachTheoPhim']);
