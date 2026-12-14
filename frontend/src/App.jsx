@@ -20,6 +20,7 @@ import ChonGhe from './pages/user/ChonGhe'
 import KhamPhaPhim from './pages/user/KhamPhaPhim'
 import TaiKhoan from './pages/user/TaiKhoan'
 import ThanhToan from './pages/user/ThanhToan'
+import VeBanTrongNgay from './pages/nhanvien/VeBanTrongNgay'
 
 const Placeholder = ({ title }) => (
   <div style={{ padding: '40px', color: '#94a3b8', maxWidth: '1200px', margin: '0 auto' }}>
