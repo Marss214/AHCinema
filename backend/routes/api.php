@@ -22,6 +22,7 @@ Route::apiResource('suat_chieu', SuatChieuController::class);
 // Xác thực tài khoản (Đăng ký / Đăng nhập / Lấy thông tin user)
 Route::post('auth/register', [AuthController::class, 'register']);
 Route::post('auth/login', [AuthController::class, 'login']);
+Route::post('auth/google', [AuthController::class, 'googleLogin']);
 Route::get('auth/me', [AuthController::class, 'me']);
 
 // Chỉ tài khoản vai_tro = 'admin' mới được quản lý nhân viên
@@ -45,6 +46,7 @@ Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
     Route::post('ve_ban/huy-thanh-toan', [VeBanController::class, 'huyThanhToan']);
     Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
     Route::post('phim/{phimId}/danh-gia', [DanhGiaController::class, 'luuDanhGia']);
+    Route::put('danh-gia/{id}', [DanhGiaController::class, 'capNhatDanhGia']);
 });
 
 Route::middleware('role:nhan_vien,admin')->group(function () {
@@ -69,3 +71,4 @@ Route::get('phim/{phimId}/danh-gia', [DanhGiaController::class, 'danhSachTheoPhi
 
 Route::post('quen-mat-khau', [AuthController::class, 'guiMaQuenMatKhau']);
 Route::post('dat-lai-mat-khau', [AuthController::class, 'datLaiMatKhau']);
+

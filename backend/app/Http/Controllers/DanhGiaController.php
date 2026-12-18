@@ -39,12 +39,12 @@ class DanhGiaController extends Controller
             if (isset($phanBoDiem[$diem])) {
                 $phanBoDiem[$diem]++;
             }
-            $w = $item->da_mua_ve ? 2 : 1; // Đã mua vé tính trọng số x2
+            $w = $item->da_mua_ve ? 2 : 1; 
             $tongDiemTrongSo += $diem * $w;
             $tongTrongSo += $w;
         }
 
-        $diemTrungBinh = $tongTrongSo > 0 ? round($tongDiemTrongSo / $tongTrongSo, 1) : 0;
+        $diemTrungBinh = $ds->isNotEmpty() ? round($ds->avg('diem_so'), 1) : 0;
 
         return response()->json([
             'diem_trung_binh' => $diemTrungBinh,
@@ -212,4 +212,51 @@ class DanhGiaController extends Controller
         }
         return response()->json(['message' => 'Đã xóa đánh giá vĩnh viễn.'], 200);
     }
+
+    public function capNhatDanhGia(Request $request, $id)
+{
+    $user = $request->attributes->get('auth_user');
+
+    $danhGia = DB::table('danh_gia_phim')->where('id', $id)->first();
+    if (!$danhGia) {
+        return response()->json(['message' => 'Không tìm thấy đánh giá cần sửa.'], 404);
+    }
+
+    // Chặn tuyệt đối việc sửa đánh giá của người khác
+    if ((int) $danhGia->nguoi_dung_id !== (int) $user->id) {
+        return response()->json(['message' => 'Bạn không có quyền chỉnh sửa đánh giá này.'], 403);
+    }
+
+    $validated = $request->validate([
+        'diem_so'  => 'required|integer|min:1|max:5',
+        'noi_dung' => 'nullable|string|max:1000',
+    ], [
+        'diem_so.required' => 'Vui lòng chọn số sao đánh giá (1–5).',
+        'diem_so.min'      => 'Số sao tối thiểu là 1.',
+        'diem_so.max'      => 'Số sao tối đa là 5.',
+        'noi_dung.max'     => 'Nội dung bình luận tối đa 1000 ký tự.',
+    ]);
+
+    // Kiểm tra lại xem người dùng đã mua vé phim này chưa (nếu trước đó chưa mua, nay đã mua thì bật tích xanh luôn)
+    $daMuaVe = DB::table('ve_ban')
+        ->join('suat_chieu', 've_ban.suat_chieu_id', '=', 'suat_chieu.id')
+        ->where('ve_ban.nguoi_dung_id', $user->id)
+        ->where('suat_chieu.phim_id', $danhGia->phim_id)
+        ->where('ve_ban.trang_thai_thanh_toan', 'da_thanh_toan')
+        ->where('ve_ban.trang_thai_ve', '!=', 'da_huy')
+        ->exists();
+
+    DB::table('danh_gia_phim')
+        ->where('id', $id)
+        ->update([
+            'diem_so'    => (int) $validated['diem_so'],
+            'noi_dung'   => trim((string) ($validated['noi_dung'] ?? '')),
+            'da_mua_ve'  => $daMuaVe ? 1 : 0,
+            'updated_at' => now(),
+        ]);
+
+    return response()->json([
+        'message' => 'Đã cập nhật đánh giá thành công!',
+    ], 200);
+}
 }

@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -270,6 +272,88 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.',
+        ], 200);
+    }
+    public function googleLogin(Request $request)
+    {
+        $validated = $request->validate([
+            'credential' => 'required|string',
+        ]);
+
+        // Xác thực ID Token trực tiếp với máy chủ Google
+        try {
+            $http = app()->isLocal() ? Http::withoutVerifying()->timeout(10) : Http::timeout(10);
+            $res = $http->get('https://oauth2.googleapis.com/tokeninfo', [
+                'id_token' => $validated['credential'],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'message' => 'Không thể kết nối tới máy chủ xác thực Google.',
+            ], 502);
+        }
+
+        if (!$res->ok()) {
+            return response()->json([
+                'message' => 'Token Google không hợp lệ hoặc đã hết hạn.',
+            ], 401);
+        }
+
+        $googleUser = $res->json();
+        $expectedClientId = env('GOOGLE_CLIENT_ID');
+        $emailVerified = filter_var($googleUser['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+        if (
+            empty($googleUser['email']) ||
+            !$emailVerified ||
+            ($expectedClientId && ($googleUser['aud'] ?? '') !== $expectedClientId)
+        ) {
+            return response()->json([
+                'message' => 'Không thể xác minh tài khoản Google này.',
+            ], 401);
+        }
+
+        $email = strtolower(trim($googleUser['email']));
+        $googleId = $googleUser['sub'] ?? null;
+        $hoTen = trim((string) ($googleUser['name'] ?? explode('@', $email)[0]));
+
+        // 1. Dùng Model NguoiDung để khớp kiểu với self::taoToken(NguoiDung $user)
+        $user = NguoiDung::where('email', $email)->first();
+
+        if ($user) {
+            if (($user->trang_thai ?? 'hoat_dong') === 'bi_khoa') {
+                return response()->json([
+                    'message' => 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+                ], 403);
+            }
+
+            // Gộp tài khoản: lưu bổ sung google_id nếu trước đó đăng ký thủ công
+            if (empty($user->google_id) && $googleId) {
+                $user->google_id = $googleId;
+                $user->save();
+            }
+        } else {
+            // 2. Gmail chưa từng đăng ký -> Tạo mới khách hàng (khớp đúng cấu trúc register)
+            $user = NguoiDung::create([
+                'ho_ten'        => $hoTen,
+                'email'         => $email,
+                'so_dien_thoai' => null,
+                'mat_khau'      => Hash::make(Str::random(24)),
+                'vai_tro'       => 'khach_hang',
+            ]);
+
+            // Gán riêng google_id để không bị bỏ qua kể cả khi chưa thêm vào $fillable
+            if ($googleId) {
+                $user->google_id = $googleId;
+                $user->save();
+            }
+        }
+
+        $token = self::taoToken($user);
+
+        return response()->json([
+            'message' => 'Đăng nhập Google thành công!',
+            'token'   => $token,
+            'user'    => $user->fresh(),
         ], 200);
     }
 }
