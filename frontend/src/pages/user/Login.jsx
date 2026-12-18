@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { GoogleLogin } from '@react-oauth/google'
 import { useAuth } from '../../context/AuthContext'
 import './Auth.css'
 
@@ -14,6 +15,54 @@ function Login() {
   const [matKhau, setMatKhau] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  const redirectAfterLogin = (user) => {
+    const from = location.state?.from
+    if (from) {
+      navigate(from, { replace: true })
+    } else if (user?.vai_tro === 'admin') {
+      navigate('/admin/phim', { replace: true })
+    } else if (user?.vai_tro === 'nhan_vien') {
+      navigate('/nhan-vien', { replace: true })
+    } else {
+      navigate('/', { replace: true })
+    }
+  }
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    if (!credentialResponse?.credential) {
+      setErrorMsg('Không nhận được mã xác thực từ Google.')
+      return
+    }
+
+    setErrorMsg('')
+    setSubmitting(true)
+
+    try {
+      const res = await fetch(`${API_URL}/auth/google`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ credential: credentialResponse.credential }),
+      })
+
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setErrorMsg(json.message || 'Đăng nhập bằng Google thất bại.')
+        return
+      }
+
+      // Đúng thứ tự của AuthContext: (token, user)
+      login(json.token, json.user)
+      redirectAfterLogin(json.user)
+    } catch {
+      setErrorMsg('Không thể kết nối tới máy chủ Backend.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -44,19 +93,8 @@ function Login() {
       }
 
       login(data.token, data.user)
-
-      // Nếu là admin/nhân viên thì vào trang quản trị, khách hàng thì quay lại trang trước hoặc trang chủ
-      const from = location.state?.from
-      if (from) {
-        navigate(from, { replace: true })
-      } else if (data.user.vai_tro === 'admin') {
-        navigate('/admin/phim', { replace: true })
-      } else if (data.user.vai_tro === 'nhan_vien') {
-        navigate('/nhan-vien', { replace: true })
-      } else {
-        navigate('/', { replace: true })
-      }
-    } catch (err) {
+      redirectAfterLogin(data.user)
+    } catch {
       setErrorMsg('Không thể kết nối tới máy chủ Backend.')
     } finally {
       setSubmitting(false)
@@ -103,12 +141,27 @@ function Login() {
           <button type="submit" className="auth-btn-submit" disabled={submitting}>
             {submitting ? 'Đang đăng nhập...' : 'Đăng nhập'}
           </button>
+
           <div style={{ textAlign: 'right', marginTop: 8 }}>
-           <Link to="/quen-mat-khau" style={{ color: '#38bdf8', fontSize: 13 }}>
-             Quên mật khẩu?
-           </Link>
-</div>
+            <Link to="/quen-mat-khau" style={{ color: '#38bdf8', fontSize: 13 }}>
+              Quên mật khẩu?
+            </Link>
+          </div>
         </form>
+
+        <div style={{ margin: '18px 0 12px', textAlign: 'center', color: '#94a3b8', fontSize: 13 }}>
+          — Đăng nhập bằng Google —
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <GoogleLogin
+            onSuccess={handleGoogleSuccess}
+            onError={() => setErrorMsg('Không mở được cửa sổ đăng nhập Google.')}
+            text="signin_with"
+            shape="rectangular"
+            width="300"
+          />
+        </div>
 
         <div className="auth-footer">
           Chưa có tài khoản? <Link to="/dang-ky">Đăng ký ngay</Link>
