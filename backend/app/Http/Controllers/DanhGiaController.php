@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class DanhGiaController extends Controller
 {
-    // 1. [Public] Lấy danh sách đánh giá & điểm trung bình (có trọng số) của 1 phim
+    // 1. [Public] Lấy danh sách đánh giá & điểm trung bình của 1 phim
     public function danhSachTheoPhim($phimId)
     {
         $ds = DB::table('danh_gia_phim')
@@ -30,8 +30,6 @@ class DanhGiaController extends Controller
             ->get();
 
         $tongLuot = $ds->count();
-        $tongDiemTrongSo = 0;
-        $tongTrongSo = 0;
         $phanBoDiem = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
 
         foreach ($ds as $item) {
@@ -39,12 +37,9 @@ class DanhGiaController extends Controller
             if (isset($phanBoDiem[$diem])) {
                 $phanBoDiem[$diem]++;
             }
-            $w = $item->da_mua_ve ? 2 : 1; 
-            $tongDiemTrongSo += $diem * $w;
-            $tongTrongSo += $w;
         }
 
-        $diemTrungBinh = $ds->isNotEmpty() ? round($ds->avg('diem_so'), 1) : 0;
+$diemTrungBinh = $ds->isNotEmpty() ? round($ds->avg('diem_so'), 1) : 0;
 
         return response()->json([
             'diem_trung_binh' => $diemTrungBinh,
@@ -226,6 +221,11 @@ class DanhGiaController extends Controller
     if ((int) $danhGia->nguoi_dung_id !== (int) $user->id) {
         return response()->json(['message' => 'Bạn không có quyền chỉnh sửa đánh giá này.'], 403);
     }
+    if ($danhGia->trang_thai === 'bi_an') {
+    return response()->json([
+        'message' => 'Đánh giá này đã bị quản trị viên ẩn, không thể chỉnh sửa.',
+    ], 403);
+}
 
     $validated = $request->validate([
         'diem_so'  => 'required|integer|min:1|max:5',
