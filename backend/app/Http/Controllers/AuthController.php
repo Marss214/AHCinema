@@ -69,11 +69,12 @@ class AuthController extends Controller
                 'message' => 'Email hoặc mật khẩu không chính xác.',
             ], 401);
         }
+
         if (($user->trang_thai ?? 'hoat_dong') === 'bi_khoa') {
-                 return response()->json([
-        'message' => 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
-         ], 403);
-}
+            return response()->json([
+                'message' => 'Tài khoản của bạn đã bị khóa bởi quản trị viên.',
+            ], 403);
+        }
 
         $token = self::taoToken($user);
 
@@ -101,7 +102,7 @@ class AuthController extends Controller
         ], 200);
     }
 
-    // --- Các hàm tiện ích tạo & giải mã Token (dùng lại được cho Đặt vé / Lịch sử vé sau này) ---
+    // --- Các hàm tiện ích tạo & giải mã Token ---
 
     public static function taoToken(NguoiDung $user): string
     {
@@ -119,9 +120,8 @@ class AuthController extends Controller
         return $data . '.' . $sig;
     }
 
-    public static function layUserTuRequest(Request $request): ?NguoiDung
+    public static function giaiMaToken(?string $token): ?array
     {
-        $token = $request->bearerToken();
         if (!$token || !str_contains($token, '.')) {
             return null;
         }
@@ -154,7 +154,17 @@ class AuthController extends Controller
             return null;
         }
 
-        return $user;
+        return $decoded;
+    }
+
+    public static function layUserTuRequest(Request $request): ?NguoiDung
+    {
+        $decoded = self::giaiMaToken($request->bearerToken());
+        if (!$decoded) {
+            return null;
+        }
+
+        return NguoiDung::find($decoded['uid']);
     }
 
     // Cập nhật thông tin cá nhân (tên, SĐT, đổi mật khẩu tùy chọn)
@@ -195,6 +205,7 @@ class AuthController extends Controller
             'user'    => $user->fresh(),
         ], 200);
     }
+
     // Gửi mã OTP 6 số về email
     public function guiMaQuenMatKhau(Request $request)
     {
@@ -252,9 +263,9 @@ class AuthController extends Controller
     public function datLaiMatKhau(Request $request)
     {
         $validated = $request->validate([
-            'email'            => 'required|email',
-            'otp'              => 'required|string|size:6',
-            'mat_khau_moi'     => 'required|string|min:6|confirmed',
+            'email'        => 'required|email',
+            'otp'          => 'required|string|size:6',
+            'mat_khau_moi' => 'required|string|min:6|confirmed',
         ], [
             'otp.size'               => 'Mã OTP phải gồm đúng 6 chữ số.',
             'mat_khau_moi.min'       => 'Mật khẩu mới tối thiểu 6 ký tự.',
@@ -292,6 +303,8 @@ class AuthController extends Controller
             'message' => 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.',
         ], 200);
     }
+
+    // Đăng nhập Google OAuth 2.0
     public function googleLogin(Request $request)
     {
         $validated = $request->validate([
@@ -375,4 +388,3 @@ class AuthController extends Controller
         ], 200);
     }
 }
-//.
