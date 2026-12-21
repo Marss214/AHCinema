@@ -149,7 +149,7 @@ class PhimController extends Controller
                 'so_luong_suat_chieu' => $soLuongSuatChieu,
             ], 422);
         }
-
+//
         $phim->delete();
         return response()->json(['message' => 'Đã xóa phim thành công']);
     }
