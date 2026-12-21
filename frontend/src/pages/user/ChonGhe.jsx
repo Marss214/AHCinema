@@ -78,8 +78,8 @@ function ChonGhe() {
       if (prev.includes(ghe.id)) {
         return prev.filter((id) => id !== ghe.id)
       }
-      if (prev.length >= 8) {
-        setErrorMsg('Mỗi lần chỉ được chọn tối đa 8 ghế.')
+      if (prev.length >= 2) {
+        setErrorMsg('Mỗi lần chỉ được chọn tối đa 2 ghế.')
         return prev
       }
       return [...prev, ghe.id]
