@@ -108,6 +108,8 @@ class AuthController extends Controller
         $payload = [
             'uid'     => $user->id,
             'vai_tro' => $user->vai_tro,
+            // Gắn dấu vân tay mật khẩu hiện tại (đã hash trong DB) vào token
+            'ph'      => substr(hash('sha256', (string) $user->mat_khau), 0, 16),
             'exp'     => time() + self::TOKEN_TTL_SECONDS,
         ];
 
@@ -136,7 +138,23 @@ class AuthController extends Controller
             return null;
         }
 
-        return NguoiDung::find($decoded['uid']);
+        $user = NguoiDung::find($decoded['uid']);
+        if (!$user) {
+            return null;
+        }
+
+        // 1. Chặn ngay nếu tài khoản đã bị khóa
+        if (($user->trang_thai ?? 'hoat_dong') === 'bi_khoa') {
+            return null;
+        }
+
+        // 2. Chặn ngay nếu mật khẩu trong DB đã thay đổi so với lúc cấp token
+        $currentPh = substr(hash('sha256', (string) $user->mat_khau), 0, 16);
+        if (empty($decoded['ph']) || !hash_equals($currentPh, (string) $decoded['ph'])) {
+            return null;
+        }
+
+        return $user;
     }
 
     // Cập nhật thông tin cá nhân (tên, SĐT, đổi mật khẩu tùy chọn)

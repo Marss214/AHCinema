@@ -259,4 +259,29 @@ $diemTrungBinh = $ds->isNotEmpty() ? round($ds->avg('diem_so'), 1) : 0;
         'message' => 'Đã cập nhật đánh giá thành công!',
     ], 200);
 }
+/*
+// [Đã đăng nhập] Người dùng tự xóa đánh giá của chính mình
+public function xoaDanhGiaCuaToi(Request $request, $id)
+{
+    // B1: Lấy user đang đăng nhập (do middleware CheckRole gắn sẵn)
+    $user = $request->attributes->get('auth_user');
+
+    // B2: Tìm đánh giá theo id
+    $danhGia = DB::table('danh_gia_phim')->where('id', $id)->first();
+    if (!$danhGia) {
+        return response()->json(['message' => 'Không tìm thấy đánh giá cần xóa.'], 404);
+    }
+
+    // B3: Chặn xóa đánh giá của người khác
+    if ((int) $danhGia->nguoi_dung_id !== (int) $user->id) {
+        return response()->json(['message' => 'Bạn không có quyền xóa đánh giá này.'], 403);
+    }
+
+    // B4: Xóa khỏi CSDL & trả kết quả
+    DB::table('danh_gia_phim')->where('id', $id)->delete();
+
+    return response()->json([
+        'message' => 'Đã xóa đánh giá của bạn!',
+    ], 200);
+}*/
 }
