@@ -114,6 +114,36 @@ function DanhGiaPhim({ phimId }) {
       // ignore
     }
   }
+  /*
+  const handleDeleteReview = async (id) => {
+  if (!token) return
+  if (!window.confirm('Bạn có chắc chắn muốn xóa đánh giá này không?')) return
+
+  setErrorMsg('')
+  setSuccessMsg('')
+
+  try {
+    const res = await fetch(`${API_URL}/danh-gia/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    const json = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      setErrorMsg(json.message || 'Không thể xóa đánh giá.')
+      return
+    }
+
+    if (editingId === id) setEditingId(null) // Đóng form sửa nếu đang mở
+    setSuccessMsg(json.message || 'Đã xóa đánh giá!')
+    fetchDanhGia() // Tải lại danh sách -> tự tính lại điểm TB & hiện lại form đánh giá
+  } catch {
+    setErrorMsg('Lỗi kết nối khi xóa đánh giá.')
+  }
+}*/
 
   const batDauSua = (dg) => {
     setEditingId(dg.id)
@@ -296,6 +326,7 @@ function DanhGiaPhim({ phimId }) {
                     )}
 
                     {isOwner && !isEditing && (
+                    //  <>
                       <button
                         type="button"
                         className="dg-btn-edit"
@@ -303,6 +334,7 @@ function DanhGiaPhim({ phimId }) {
                       >
                         Sửa
                       </button>
+                  //    </>
                     )}
 
                     {user?.vai_tro === 'admin' && (

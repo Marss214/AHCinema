@@ -131,6 +131,7 @@ class PhimController extends Controller
     }
 
     // Xóa phim (Cách 1: Chặn nếu phim vẫn còn bất kỳ suất chiếu nào)
+    // Xóa phim (Chặn nếu phim vẫn còn bất kỳ suất chiếu nào và báo rõ số lượng)
     public function destroy($id)
     {
         $phim = Phim::find($id);
@@ -138,13 +139,14 @@ class PhimController extends Controller
             return response()->json(['message' => 'Không tìm thấy phim'], 404);
         }
 
-        $daCoSuatChieu = DB::table('suat_chieu')
+        $soLuongSuatChieu = DB::table('suat_chieu')
             ->where('phim_id', $id)
-            ->exists();
+            ->count();
 
-        if ($daCoSuatChieu) {
+        if ($soLuongSuatChieu > 0) {
             return response()->json([
-                'message' => 'Phim đang có lịch sử suất chiếu, không thể xóa. Hãy xóa hết suất chiếu trống trước hoặc đổi trạng thái sang "Ngừng chiếu" để lưu trữ.'
+                'message' => "Phim đang có {$soLuongSuatChieu} suất chiếu, không thể xóa. Hãy xóa hết suất chiếu trống trước hoặc đổi trạng thái sang \"Ngừng chiếu\" để lưu trữ.",
+                'so_luong_suat_chieu' => $soLuongSuatChieu,
             ], 422);
         }
 

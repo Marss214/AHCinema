@@ -47,6 +47,7 @@ Route::middleware('role:khach_hang,nhan_vien,admin')->group(function () {
     Route::get('ve_ban/cua-toi', [VeBanController::class, 'veCuaToi']);
     Route::post('phim/{phimId}/danh-gia', [DanhGiaController::class, 'luuDanhGia']);
     Route::put('danh-gia/{id}', [DanhGiaController::class, 'capNhatDanhGia']);
+    //Route::delete('danh-gia/{id}', [DanhGiaController::class, 'xoaDanhGiaCuaToi']);
 });
 
 Route::middleware('role:nhan_vien,admin')->group(function () {
